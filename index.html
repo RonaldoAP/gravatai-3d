@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gravataí em 3D</title>
-<meta name="description" content="Explore Gravataí, no Rio Grande do Sul, em 3D: relevo, ruas e prédios reais do mapa, com passeio a pé pelo Centro.">
+<meta name="description" content="Explore Gravataí, no Rio Grande do Sul, em 3D: relevo, ruas e prédios reais do mapa, para andar ou dirigir por qualquer rua.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#10231d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310231d'/%3E%3Cpath d='M3 23l8-11 4 5 4-7 10 13z' fill='%23f0643c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="estilo.css?v=0c7e34f6">
+<link rel="stylesheet" href="estilo.css?v=e592e896">
 </head>
 <body>
 <canvas id="cena" aria-label="Gravataí em 3D. Arraste para mover o mapa, use a roda ou a pinça para aproximar e o botão direito para girar."></canvas>
@@ -28,13 +28,16 @@
 <button data-ir="itacolomi"><svg viewBox="0 0 24 24"><path d="m2 20 7-12 4 6 3-4 6 10zM7.500 10.600 9 12l1.700-1.200"/></svg>Morro Itacolomi</button>
 <button data-ir="industria"><svg viewBox="0 0 24 24"><path d="M3 21V10l6 3.500V10l6 3.500V4h4l2 17zM2 21h20M7 17.500h1M12 17.500h1"/></svg>Polo automotivo</button>
 <button data-ir="rio"><svg viewBox="0 0 24 24"><path d="M2 8c3-2.500 5-2.500 8 0s5 2.500 8 0l4-2M2 13c3-2.500 5-2.500 8 0s5 2.500 8 0l4-2M2 18c3-2.500 5-2.500 8 0s5 2.500 8 0l4-2"/></svg>Rio Gravataí</button>
-<button data-ir="passeio" class="forte"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="1.800"/><path d="m8 21 3-6 3 2v4M11 15l1-6-4 2-1 3M12 9l3 3h3"/></svg>Andar no Centro</button>
+<button id="b-busca" class="forte"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>Buscar rua</button>
+<button data-ir="passeio" class="forte"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="1.800"/><path d="m8 21 3-6 3 2v4M11 15l1-6-4 2-1 3M12 9l3 3h3"/></svg>Andar</button>
 <button data-ir="dirigir" class="forte"><svg viewBox="0 0 24 24"><path d="M4 16v-3l2-5h12l2 5v3M3.500 16h17v2.500h-17zM5.500 13h13M6 18.500V20M18 18.500V20"/></svg>Dirigir</button>
 </nav>
 <div id="clima" role="group" aria-label="Horário"><button data-c="dia" title="Dia"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.500 1.500M17.200 17.200l1.500 1.500M18.700 5.300l-1.500 1.500M6.800 17.200l-1.500 1.500"/></svg><span>Dia</span></button><button data-c="tarde" title="Fim de tarde"><svg viewBox="0 0 24 24"><path d="M2.500 18h19M6.500 21.500h11M7 14.500a5 5 0 0 1 10 0M12 4v3M4.200 8.200l2 1.800M19.800 8.200l-2 1.800"/></svg><span>Tarde</span></button><button data-c="noite" title="Noite"><svg viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg><span>Noite</span></button></div>
 <section id="ficha" aria-live="polite"><h1></h1><p></p></section>
 <div id="lado"><button data-z="giro" aria-label="Girar a vista" title="Girar sozinho" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 12c0-2.200 3.600-4 8-4s8 1.800 8 4-3.600 4-8 4M15 13l-3 3 3 3"/></svg></button><button data-z="1" aria-label="Aproximar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-1" aria-label="Afastar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-z="norte" aria-label="Virar para o norte" title="Norte"><svg viewBox="0 0 24 24" id="agulha"><path class="n" d="M12 3l3.500 9h-7z"/><path d="M12 21l3.500-9h-7z"/></svg></button></div>
-<div id="placa" role="status"><span></span><b></b></div>
+<div id="placa"><span role="status"></span><b></b><button id="sair"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Sair</button></div>
+<div id="aqui" hidden><b></b><button id="aqui-fechar" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div><button id="aqui-andar">Andar aqui</button><button id="aqui-dirigir">Dirigir aqui</button></div></div>
+<dialog id="busca"><form><label for="q-rua">Para onde?</label><input id="q-rua" type="search" autocomplete="off" placeholder="Rua, bairro ou lugar"></form><p role="status"></p><div id="achados"></div><button class="acao" onclick="this.closest('dialog').close()">Fechar</button></dialog>
 <div id="andar" aria-hidden="true"><i></i></div>
 <button id="pular">Pular abertura</button>
 <footer>Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a> <button id="b-fontes">Fontes e o que é estimado</button></footer>
@@ -44,8 +47,8 @@
 <p><b>É estimado:</b> cores, janelas e telhados dos prédios, posição de cada árvore, trânsito, pessoas, o desenho de dentro das praças, a forma das capivaras e as medidas dos marcos, modelados a partir de fotos públicas.</p>
 <button class="acao" onclick="this.closest('dialog').close()">Fechar</button></dialog>
 <div id="carga"><svg viewBox="0 0 48 34"><path class="m1" d="M1 32 15 10l7 9 8-15 17 28z"/><path class="m2" d="M1 32c9-6 14 3 23-1s14-5 23 1z"/></svg><b>Gravataí</b><div class="barra"><i></i></div><p id="erro" hidden></p></div>
-<script>window.VERSAO="0c7e34f6"</script>
-<script src="vendor/three.min.js?v=0c7e34f6"></script><script src="vendor/OrbitControls.js?v=0c7e34f6"></script><script src="vendor/GLTFLoader.js?v=0c7e34f6"></script><script src="vendor/meshopt_decoder.js?v=0c7e34f6"></script>
-<script src="clima.js?v=0c7e34f6"></script><script src="mundo.js?v=0c7e34f6"></script><script src="predios.js?v=0c7e34f6"></script><script src="veiculos.js?v=0c7e34f6"></script><script src="vias.js?v=0c7e34f6"></script><script src="verde.js?v=0c7e34f6"></script><script src="marcos.js?v=0c7e34f6"></script><script src="movimento.js?v=0c7e34f6"></script><script src="gente.js?v=0c7e34f6"></script><script src="pedestres.js?v=0c7e34f6"></script><script src="efeitos.js?v=0c7e34f6"></script><script src="lojas.js?v=0c7e34f6"></script><script src="app.js?v=0c7e34f6"></script>
+<script>window.VERSAO="e592e896"</script>
+<script src="vendor/three.min.js?v=e592e896"></script><script src="vendor/OrbitControls.js?v=e592e896"></script><script src="vendor/GLTFLoader.js?v=e592e896"></script><script src="vendor/meshopt_decoder.js?v=e592e896"></script>
+<script src="clima.js?v=e592e896"></script><script src="mundo.js?v=e592e896"></script><script src="predios.js?v=e592e896"></script><script src="veiculos.js?v=e592e896"></script><script src="vias.js?v=e592e896"></script><script src="verde.js?v=e592e896"></script><script src="marcos.js?v=e592e896"></script><script src="movimento.js?v=e592e896"></script><script src="gente.js?v=e592e896"></script><script src="pedestres.js?v=e592e896"></script><script src="efeitos.js?v=e592e896"></script><script src="lojas.js?v=e592e896"></script><script src="app.js?v=e592e896"></script>
 </body>
 </html>

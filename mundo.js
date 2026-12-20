@@ -19,6 +19,7 @@ window.CriarMundo = async function (T, cena, ren, celular, aviso) {
   var UT = { sA: { value: tex(tA, N2) }, sB: { value: tex(tC, N3) }, sC: { value: tex(tD, nd) }, org: { value: new T.Vector4(m.x0, m.z0, 1 / m.lado, 0) }, orc: { value: new T.Vector4(m.cx0, m.cz0, 1 / m.clado, 0) }, limite: { value: 0 } };
   var SOLO = 'uniform sampler2D sA,sB,sC;uniform vec4 org,orc;';
   function solo(x, z) { var a = Math.floor((x - m.x0) / m.lado * NC), b = Math.floor((z - m.z0) / m.lado * NC); return a < 0 || b < 0 || a >= NC || b >= NC ? 0 : S[b * NC + a]; }
+  function agua(x, z) { var a = Math.floor((x - m.x0) / m.lado * NC), b = Math.floor((z - m.z0) / m.lado * NC); return centro('cagu', x, z) > 128 || (a >= 0 && b >= 0 && a < NC && b < NC && D.agua[b * NC + a] > 8); }
   function centro(canal, x, z) { var a = Math.floor((x - m.cx0) / m.clado * nd), b = Math.floor((z - m.cz0) / m.clado * nd); return a < 0 || b < 0 || a >= nd || b >= nd ? 0 : D[canal][b * nd + a]; }
   aviso(.5);
 
@@ -73,5 +74,5 @@ window.CriarMundo = async function (T, cena, ren, celular, aviso) {
     lanca.forEach(function (l) { l.o.traverse(function (k) { if (k.isMesh) { guarda.push([k, k.material, k.parent]); k.material = l.m; } }); });
     var pais = lanca.map(function (l) { return l.o.parent; }); lanca.forEach(function (l) { vz.children.push(l.o); }); var av = ren.autoClear; ren.autoClear = true; ren.setRenderTarget(rs); ren.render(vz, cs); ren.setRenderTarget(null); ren.autoClear = av; vz.children.length = 0; guarda.forEach(function (g) { g[0].material = g[1]; }); CL.U.sOn.value = 1;
   }
-  return { D: D, m: m, alt: alt, solo: solo, centro: centro, UT: UT, SOLO: SOLO, niveis: niveis, lancador: lancador, sombreia: sombreia, ceu: ceu, leve: celular, terreno: gT };
+  return { D: D, m: m, alt: alt, solo: solo, agua: agua, centro: centro, UT: UT, SOLO: SOLO, niveis: niveis, lancador: lancador, sombreia: sombreia, ceu: ceu, leve: celular, terreno: gT };
 };
