@@ -1,0 +1,32 @@
+/* Clima: dia, fim de tarde e noite num conjunto de uniformes usado por todos os materiais, com névoa, sombra do sol e acabamento de cor. x = leste, z = sul (sol ao norte). */
+window.CLIMA = window.ARENA_CLIMA = (function (T) {
+  'use strict';
+  var V = function (x, y, z) { return new T.Vector3(x, y, z); };
+  var M = {
+    dia: { dia: 1, acesa: 0, neb: 21000, solD: V(.50, .74, -.46), solC: V(2.75, 2.52, 2.10), ambC: V(.50, .64, .86), nev: V(.46, .65, .90), alto: V(.075, .225, .62) },
+    tarde: { dia: 1, acesa: .8, neb: 17000, solD: V(-.78, .34, -.50), solC: V(4.6, 2.45, 1.10), ambC: V(.56, .55, .70), nev: V(.98, .60, .40), alto: V(.16, .24, .50) },
+    noite: { dia: 0, acesa: 1, neb: 15000, solD: V(.42, .72, -.50), solC: V(.060, .078, .125), ambC: V(.040, .054, .092), nev: V(.026, .036, .068), alto: V(.0035, .0075, .022) }
+  };
+  var NUM = ['dia', 'acesa', 'neb'], VEC = ['solD', 'solC', 'ambC', 'nev', 'alto'], U = {}, a = M.dia, de = null, para = null, t = 1, nome = 'dia', ouve = [];
+  Object.keys(M).forEach(function (k) { M[k].solD.normalize(); });
+  NUM.forEach(function (k) { U[k] = { value: a[k] }; }); VEC.forEach(function (k) { U[k] = { value: a[k].clone() }; });
+  U.olho = { value: V(0, 0, 0) }; U.t = { value: 0 }; U.sMap = { value: null }; U.sMat = { value: new T.Matrix4() }; U.sPx = { value: 1 / 2048 }; U.sOn = { value: 0 }; U.sBi = { value: new T.Vector2(.0001, .1) };
+  var GLSL = 'uniform float dia,acesa,neb,t,sPx,sOn;uniform vec2 sBi;uniform vec3 solD,solC,ambC,nev,alto,olho;uniform sampler2D sMap;uniform mat4 sMat;\n' +
+    'float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}\n' +
+    'float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}\n' +
+    'vec3 ceuCor(vec3 d){float y=max(d.y,0.),m=max(0.,dot(normalize(d),solD));vec3 c=mix(nev,mix(nev,alto,.78),smoothstep(0.,.20,y));c=mix(c,alto,smoothstep(.12,.70,y));c+=solC*(pow(m,6.)*.07+pow(m,48.)*.14)*dia+(1.-dia)*vec3(.060,.038,.018)*exp(-y*11.);return c;}\n' +
+    'vec3 nevoa(vec3 c,vec3 p){vec3 v=p-olho;float d=length(v);float nb=neb*(1.+max(0.,olho.y-250.)/2600.);float f=1.-exp(-pow(d/nb,1.55)*(1.15-.35*clamp(p.y/300.,0.,1.)));return mix(c,ceuCor(vec3(v.x,d*.015,v.z)/d),clamp(f,0.,1.));}\n' +
+    'float sombra(vec3 p,vec3 n){if(sOn<.5)return 1.;vec4 q=sMat*vec4(p+n*sBi.y,1.);vec3 s=q.xyz*.5+.5;vec2 b=abs(q.xy);float fora=smoothstep(.86,.98,max(b.x,b.y));if(fora>=1.||s.z>1.)return 1.;float r=0.,z=s.z-sBi.x;vec2 k=s.xy/sPx-.5,f=fract(k),o=(floor(k)+.5)*sPx;\n' +
+    '#ifdef LEVE\nvec4 w=vec4(step(z,texture2D(sMap,o).r),step(z,texture2D(sMap,o+vec2(sPx,0.)).r),step(z,texture2D(sMap,o+vec2(0.,sPx)).r),step(z,texture2D(sMap,o+vec2(sPx)).r));r=mix(mix(w.x,w.y,f.x),mix(w.z,w.w,f.x),f.y);\n' +
+    '#else\nfor(int j=-1;j<3;j++)for(int i=-1;i<3;i++){float a=step(z,texture2D(sMap,o+vec2(float(i),float(j))*sPx).r);float wx=i==-1?1.-f.x:i==2?f.x:1.,wy=j==-1?1.-f.y:j==2?f.y:1.;r+=a*wx*wy;}r/=9.;\n#endif\nreturn mix(r,1.,fora);}\n' +
+    'vec3 luz(vec3 n,float ao,float s){float l=max(0.,dot(n,solD));return ambC*(.62+.38*n.y)*ao+solC*l*s+solC*.055*max(0.,.6-n.y*.4)*ao;}\n' +
+    'vec4 fim(vec3 c){c=max(c,0.);c*=.70;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(.4545));return vec4(c,1.);}\n' +
+    'float solNaBoca(vec3 p){return 1.;}float solNaEsplanada(vec3 p){return 1.;}\n';
+  function aplica(k) { NUM.forEach(function (c) { U[c].value = de[c] + (para[c] - de[c]) * k; }); VEC.forEach(function (c) { U[c].value.lerpVectors(de[c], para[c], k); }); U.solD.value.normalize(); }
+  return {
+    U: U, GLSL: GLSL, GLSL_G: 'uniform float dia,acesa;uniform vec3 solD,solC,ambC;float solNaBoca(vec3 p){return 1.;}\n', nome: function () { return nome; }, mudando: function () { return t < 1; }, ouvir: function (f) { ouve.push(f); f(nome); },
+    uni: function (o) { return Object.assign(o || {}, U); },
+    mudar: function (n, ja) { if (!M[n]) return; de = {}; NUM.forEach(function (c) { de[c] = U[c].value; }); VEC.forEach(function (c) { de[c] = U[c].value.clone(); }); para = M[n]; nome = n; t = ja ? 1 : 0; if (ja) aplica(1); ouve.forEach(function (f) { f(n); }); },
+    quadro: function (dt, cam) { U.olho.value.copy(cam.position); U.t.value += dt; if (t >= 1 || !para) return; t = Math.min(1, t + dt / 1.6); aplica(t * t * (3 - 2 * t)); }
+  };
+})(THREE);

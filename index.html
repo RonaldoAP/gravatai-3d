@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" data-modo="abertura" data-hora="dia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gravataí em 3D</title>
+<meta name="description" content="Explore Gravataí, no Rio Grande do Sul, em 3D: relevo, ruas e prédios reais do mapa, com passeio a pé pelo Centro.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#10231d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310231d'/%3E%3Cpath d='M3 23l8-11 4 5 4-7 10 13z' fill='%23f0643c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="cena" aria-label="Gravataí em 3D. Arraste para mover o mapa, use a roda ou a pinça para aproximar e o botão direito para girar."></canvas>
+<div class="veu"></div><div id="pinos"></div>
+<button class="marca" data-ir="cidade" aria-label="Gravataí, ver a cidade inteira"><svg viewBox="0 0 48 34"><path class="m1" d="M1 32 15 10l7 9 8-15 17 28z"/><path class="m2" d="M1 32c9-6 14 3 23-1s14-5 23 1z"/></svg><span><b>Gravataí</b><small>Rio Grande do Sul</small></span></button>
+<nav aria-label="Vistas prontas">
+<button data-ir="cidade"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg>Cidade</button>
+<button data-ir="centro"><svg viewBox="0 0 24 24"><path d="M4 21V9l6-3v15M10 21V3h7v18M17 9h3v12M2.500 21h19M13 7h1M13 11h1M13 15h1"/></svg>Centro</button>
+<button data-ir="igreja"><svg viewBox="0 0 24 24"><path d="M4 21V9l2-3 2 3v12M16 21V9l2-3 2 3v12M8 14l4-3 4 3M3 21h18M12 11V5M10.500 6.800h3M10.500 21v-3a1.500 1.500 0 0 1 3 0v3"/></svg>Igreja Matriz</button>
+<button data-ir="acores"><svg viewBox="0 0 24 24"><path d="M3 10.500 12 5l9 5.500M5 10v10h14V10M3 20h18M8 13h2.500v3H8zM14 20v-6h2.500v6"/></svg>Casa dos Açores</button>
+<button data-ir="parcao"><svg viewBox="0 0 24 24"><path d="M12 21v-7M12 14c-4 0-6-2-6-5a6 6 0 0 1 12 0c0 3-2 5-6 5zM12 14V9M3 21h18"/></svg>Parcão</button>
+<button data-ir="itacolomi"><svg viewBox="0 0 24 24"><path d="m2 20 7-12 4 6 3-4 6 10zM7.500 10.600 9 12l1.700-1.200"/></svg>Morro Itacolomi</button>
+<button data-ir="industria"><svg viewBox="0 0 24 24"><path d="M3 21V10l6 3.500V10l6 3.500V4h4l2 17zM2 21h20M7 17.500h1M12 17.500h1"/></svg>Polo automotivo</button>
+<button data-ir="rio"><svg viewBox="0 0 24 24"><path d="M2 8c3-2.500 5-2.500 8 0s5 2.500 8 0l4-2M2 13c3-2.500 5-2.500 8 0s5 2.500 8 0l4-2M2 18c3-2.500 5-2.500 8 0s5 2.500 8 0l4-2"/></svg>Rio Gravataí</button>
+<button data-ir="passeio" class="forte"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="1.800"/><path d="m8 21 3-6 3 2v4M11 15l1-6-4 2-1 3M12 9l3 3h3"/></svg>Andar no Centro</button>
+</nav>
+<div id="clima" role="group" aria-label="Horário"><button data-c="dia" title="Dia"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.500 1.500M17.200 17.200l1.500 1.500M18.700 5.300l-1.500 1.500M6.800 17.200l-1.500 1.500"/></svg><span>Dia</span></button><button data-c="tarde" title="Fim de tarde"><svg viewBox="0 0 24 24"><path d="M2.500 18h19M6.500 21.500h11M7 14.500a5 5 0 0 1 10 0M12 4v3M4.200 8.200l2 1.800M19.800 8.200l-2 1.800"/></svg><span>Tarde</span></button><button data-c="noite" title="Noite"><svg viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg><span>Noite</span></button></div>
+<section id="ficha" aria-live="polite"><h1></h1><p></p></section>
+<div id="lado"><button data-z="giro" aria-label="Girar a vista" title="Girar sozinho" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 12c0-2.200 3.600-4 8-4s8 1.800 8 4-3.600 4-8 4M15 13l-3 3 3 3"/></svg></button><button data-z="1" aria-label="Aproximar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-1" aria-label="Afastar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-z="norte" aria-label="Virar para o norte" title="Norte"><svg viewBox="0 0 24 24" id="agulha"><path class="n" d="M12 3l3.500 9h-7z"/><path d="M12 21l3.500-9h-7z"/></svg></button></div>
+<div id="andar" aria-hidden="true"><i></i></div>
+<button id="pular">Pular abertura</button>
+<footer>Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a> <button id="b-fontes">Fontes e o que é estimado</button></footer>
+<dialog id="fontes"><h2>De onde vem cada coisa</h2>
+<p>Projeto de estudo, sem vínculo com a prefeitura nem com as empresas citadas.</p>
+<ul><li><b>Ruas, praças, rio e nomes:</b> © colaboradores do OpenStreetMap (ODbL).</li><li><b>Contorno dos prédios:</b> Overture Maps Foundation, que junta OpenStreetMap, Microsoft e Google (ODbL).</li><li><b>Altura dos prédios:</b> estimada por satélite, Google Open Buildings 2.5D Temporal, 2023 (CC BY 4.0).</li><li><b>Mata, campo e lavoura:</b> © ESA WorldCover 2021, com dados Copernicus Sentinel modificados (CC BY 4.0).</li><li><b>Relevo:</b> Terrain Tiles (Mapzen/AWS), com dados SRTM cedidos pelo U.S. Geological Survey.</li></ul>
+<p><b>É estimado:</b> cores, janelas e telhados dos prédios, posição de cada árvore, trânsito, pessoas, o desenho de dentro da Praça Dom Feliciano e as medidas da Igreja Matriz e da Casa dos Açores, modeladas a partir de fotos públicas.</p>
+<button class="acao" onclick="this.closest('dialog').close()">Fechar</button></dialog>
+<div id="carga"><svg viewBox="0 0 48 34"><path class="m1" d="M1 32 15 10l7 9 8-15 17 28z"/><path class="m2" d="M1 32c9-6 14 3 23-1s14-5 23 1z"/></svg><b>Gravataí</b><div class="barra"><i></i></div><p id="erro" hidden></p></div>
+<script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script><script src="vendor/GLTFLoader.js"></script><script src="vendor/meshopt_decoder.js"></script>
+<script src="clima.js"></script><script src="mundo.js"></script><script src="predios.js"></script><script src="veiculos.js"></script><script src="vias.js"></script><script src="verde.js"></script><script src="marcos.js"></script><script src="movimento.js"></script><script src="gente.js"></script><script src="pedestres.js"></script><script src="efeitos.js"></script><script src="app.js"></script>
+</body>
+</html>
