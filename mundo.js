@@ -27,7 +27,7 @@ window.CriarMundo = async function (T, cena, ren, celular, aviso) {
   var ceu = new T.Mesh(new T.SphereGeometry(1, 48, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: CL.uni(), vertexShader: 'varying vec3 v;void main(){v=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*100.,1.);gl_Position=p.xyww;}',
     fragmentShader: CL.GLSL + 'varying vec3 v;float h3(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.71)))*43758.5);}float fb(vec2 p){return ns(p)*.5+ns(p*2.1+3.)*.26+ns(p*4.3+9.)*.15+ns(p*9.1+5.)*.09;}' +
       'void main(){vec3 d=normalize(v);vec3 c=ceuCor(vec3(d.x,max(d.y,.015),d.z));float m=max(0.,dot(d,solD)),y=max(d.y,0.);c+=solC*smoothstep(.99945,.9998,m)*6.*dia;' +
-      'float noite=1.-dia;vec3 q=d*230.,i=floor(q);c+=noite*step(.9972,h3(i))*smoothstep(.5,.08,length(fract(q)-.5))*smoothstep(.05,.3,y)*vec3(.5,.6,.85)*(.4+h3(i+3.));' +
+      'float noite=(1.-dia)*(1.-min(1.,molha*4.));vec3 q=d*230.,i=floor(q);c+=noite*step(.9972,h3(i))*smoothstep(.5,.08,length(fract(q)-.5))*smoothstep(.05,.3,y)*vec3(.5,.6,.85)*(.4+h3(i+3.));' +
       'vec2 w=d.xz/(y+.12)*1.25+vec2(t*.0045,t*.001);float f=fb(w),f2=fb(w+solD.xz*.10);float nu=smoothstep(.50,.74,f)*smoothstep(.02,.16,y);float som=clamp(.62+(f-f2)*3.2,.25,1.15);vec3 cn=ambC*1.05+solC*(.40*som+.5*pow(m,6.));cn=mix(cn,ceuCor(vec3(d.x,.03,d.z)),.45*(1.-smoothstep(.02,.25,y)));c=mix(c,cn,nu*mix(.35,.88,dia));gl_FragColor=fim(c);}' }));
   ceu.renderOrder = -100; ceu.frustumCulled = false; cena.add(ceu);
 

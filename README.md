@@ -4,7 +4,8 @@ Projeto de estudo, sem vínculo com a prefeitura nem com as empresas citadas. Fe
 
 - Ruas, praças, rio e nomes: © colaboradores do OpenStreetMap (ODbL).
 - Contorno dos prédios: Overture Maps Foundation, com OpenStreetMap, Microsoft e Google (ODbL).
-- Nomes das lojas: Overture Maps Foundation, Places (CDLA Permissive 2.0), com dados de Meta, Microsoft, Foursquare e AllThePlaces. São nomes de terceiros, em texto simples, sem logotipo e sem vínculo.
+- Lojas: ponto e ramo da Overture Maps Foundation, Places (CDLA Permissive 2.0), com dados de Meta, Microsoft, Foursquare e AllThePlaces. O letreiro é genérico, sem nome real, marca ou logotipo.
+- Semáforos e paradas de ônibus: OpenStreetMap (ODbL).
 - Altura dos prédios: estimada, Google Open Buildings 2.5D Temporal (CC BY 4.0).
 - Vegetação: © ESA WorldCover 2021, com dados Copernicus Sentinel modificados (CC BY 4.0).
 - Relevo: ANADEM, modelo digital de terreno da ANA e da UFRGS.
