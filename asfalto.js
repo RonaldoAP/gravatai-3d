@@ -1,5 +1,5 @@
 /* Texturas do asfalto geradas na hora, sem baixar nada: "grao" (pedrinhas da massa, 1,6 m) e "gasto" (trincas, remendos e manchas, 24 m). Repetem sem emenda. */
-window.CriarAsfalto = function (T, leve, aniso) {
+window.CriarAsfalto = function (T, leve, aniso, so) {
   'use strict';
   function h(x, y, s) { var n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177); n = Math.imul(n ^ (n >>> 13), 1103515245); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
   function mod(a, n) { return ((a % n) + n) % n; }
@@ -20,5 +20,11 @@ window.CriarAsfalto = function (T, leve, aniso) {
       var ol = Math.max(0, ru(X / 1.5, Y / 1.5, 16, 51) - .70) * 3.2, f = y * n + x; o[f * 4] = 255 * Math.min(1, tr * (1 - re)); o[f * 4 + 1] = 255 * re; o[f * 4 + 2] = 255 * Math.min(1, Math.max(0, bo) * .8 + ol * .6); o[f * 4 + 3] = 255 * (ru(X / 2, Y / 2, 12, 61) * .6 + ru(X * 1.5, Y * 1.5, 36, 62) * .4);
     } return tex(o, n);
   }
+  function chao() { // R capim, G terra com pedrinha, B e A manchas
+    var n = leve ? 256 : 512, g = new Float32Array(n * n), o = new Uint8Array(n * n * 4), i, k; for (i = 0; i < n * n; i++) g[i] = .22; var F = leve ? 5200 : 17000; for (i = 0; i < F; i++) { var x = h(i, 1, 71) * n, y = h(i, 2, 71) * n, a = h(i, 3, 71) * 6.283, l = (9 + 17 * h(i, 4, 71)) * n / 512, b = .30 + .62 * h(i, 5, 71) * (i / F * .6 + .4), c = Math.cos(a), s = Math.sin(a); for (k = 0; k < l; k++) { var X = mod(Math.round(x + c * k + s * k * k * .012), n), Y = mod(Math.round(y + s * k - c * k * k * .012), n); g[Y * n + X] = b * (.55 + .55 * k / l); } }
+    for (var Y2 = 0; Y2 < n; Y2++) for (var X2 = 0; X2 < n; X2++) { var u = X2 / n, v = Y2 / n, C = 40, U = u * C, V = v * C, I = Math.floor(U), J = Math.floor(V), m = 9, q = 0; for (var bb = -1; bb < 2; bb++) for (var aa = -1; aa < 2; aa++) { var p = mod(I + aa, C), r = mod(J + bb, C), R = .12 + .40 * Math.pow(h(p, r, 83), 3), dx = I + aa + h(p, r, 81) - U, dy = J + bb + h(p, r, 82) - V, d = (dx * dx + dy * dy) / (R * R); if (d < m) { m = d; q = h(p, r, 84); } } var f = ru(u * 9, v * 9, 9, 85) * .4 + ru(u * 33, v * 33, 33, 86) * .3 + ru(u * 120, v * 120, 120, 87) * .3, e = (Y2 * n + X2) * 4; o[e] = 255 * Math.min(1, g[Y2 * n + X2]); o[e + 1] = 255 * Math.min(1, m < 1 ? .45 + .4 * q + .15 * (1 - m) : .18 + .62 * f); o[e + 2] = 255 * (ru(u * 5, v * 5, 5, 88) * .6 + ru(u * 17, v * 17, 17, 89) * .4); o[e + 3] = 255 * (ru(u * 6, v * 6, 6, 90) * .5 + ru(u * 21, v * 21, 21, 91) * .5); }
+    return tex(o, n); }
+  if (so) return { value: chao() };
   return { grao: { value: grao() }, gasto: { value: gasto() } };
 };
+window.CriarChao = function (T, leve, aniso) { return window.CriarAsfalto(T, leve, aniso, true); };

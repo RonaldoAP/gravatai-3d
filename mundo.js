@@ -32,8 +32,8 @@ window.CriarMundo = async function (T, cena, ren, celular, aviso) {
   ceu.renderOrder = -100; ceu.frustumCulled = false; cena.add(ceu);
 
   // ---- terreno
-  var NBc = (NH - 1) / 64, mt = new T.ShaderMaterial({ uniforms: CL.uni(Object.assign({}, UT)), defines: celular ? { LEVE: 1 } : {}, vertexShader: 'varying vec3 vW,vN;void main(){vW=position;vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
-    fragmentShader: CL.GLSL + SOLO + 'varying vec3 vW,vN;\n' +
+  var TER = window.CriarChao(T, celular, celular ? 2 : 8), NBc = (NH - 1) / 64, mt = new T.ShaderMaterial({ uniforms: CL.uni(Object.assign({ ter: TER }, UT)), defines: celular ? { LEVE: 1 } : {}, vertexShader: 'varying vec3 vW,vN;void main(){vW=position;vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+    fragmentShader: CL.GLSL + SOLO + 'uniform sampler2D ter;varying vec3 vW,vN;\n' +
       'vec3 cel(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;vec2 k=vec2(0.);for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),o=vec2(h1(i+g),h1(i+g+17.3));float d=length(g+o-f);if(d<a){b=a;a=d;k=i+g;}else if(d<b)b=d;}return vec3(h1(k+3.1),h1(k+9.7),b-a);}\n' +
       'void main(){vec2 p=vW.xz;float d=length(vW-olho);vec3 n=normalize(vN);float per=1.-smoothstep(250.,900.,d),med=1.-smoothstep(1800.,6000.,d);' +
       'vec2 wp=(vec2(ns(p*.045),ns(p*.045+31.))-.5)*15.+(vec2(ns(p*.21),ns(p*.21+11.))-.5)*5.;vec4 A=texture2D(sA,(p+wp-org.xy)*org.z),B=texture2D(sB,(p+wp-org.xy)*org.z);' +
@@ -44,6 +44,7 @@ window.CriarMundo = async function (T, cena, ren, celular, aviso) {
       'vec3 ban=mix(vec3(.085,.125,.045),vec3(.155,.170,.075),g2*.6+g3*.4);vec3 exp_=vec3(.33,.205,.125)*(.75+.35*g2);' +
       'float nuc=1.-smoothstep(420.,900.,length(p-vec2(-10.,-120.)));vec3 urb=mix(vec3(.205,.185,.158),vec3(.092,.122,.046),smoothstep(.42,.60,ns(p*.11+3.)*.7+g3*.3-nuc*.35));urb=mix(urb,vec3(.245,.238,.222),smoothstep(.62,.72,ns(p*.16+21.)));urb*=.82+.25*g3+.12*(g4-.5);vec3 par=mix(vec3(.060,.120,.028),vec3(.110,.168,.046),g2*.5+g3*.3+g4*.2);' +
       'float fM=smoothstep(.36,.62,A.r),fU=smoothstep(.34,.62,A.g),oc=A.b;vec3 c=campo;c=mix(c,lav,smoothstep(.4,.6,B.r));c=mix(c,ban,smoothstep(.4,.6,B.g));c=mix(c,exp_,smoothstep(.4,.6,B.b));c=mix(c,par,smoothstep(.4,.6,B.a));c=mix(c,urb,fU);c=mix(c,mix(mata,campo*.75,per*.55),fM);' +
+      'float p2=1.-smoothstep(30.,170.,d);if(p2>0.){vec4 Z=texture2D(ter,p/2.6),Z2=texture2D(ter,p.yx/11.3+.37);float vd=smoothstep(-.004,.022,c.g-c.r);c*=mix(1.,mix(.50+.98*Z.g,.42+1.16*Z.r,vd)*(.74+.52*mix(Z2.g,Z2.r,vd)),p2);c=mix(c,vec3(.20,.165,.125)*(.5+.9*Z.g),p2*vd*smoothstep(.60,.78,Z2.b)*.75);n=normalize(n+vec3(Z.b-.5,0.,Z.a-.5)*p2*.35*(1.-smoothstep(10.,60.,d)));}' +
       'float incl=1.-n.y;c=mix(c,mix(vec3(.17,.115,.08),vec3(.10,.085,.07),g2)*(.7+.5*g3),smoothstep(.17,.30,incl+.05*(g2-.5))*.85);' +
       'float agua=smoothstep(.42,.58,A.a+.0*g2);vec2 q=(p-orc.xy)*orc.z;vec2 bd=step(vec2(0.),q)*step(q,vec2(1.));if(bd.x*bd.y>0.){vec4 D=texture2D(sC,q);c=mix(c,par,smoothstep(.35,.65,D.r));vec3 pis=vec3(.16,.16,.165)*(.85+.2*g3+.2*(g4-.5));c=mix(c,pis,smoothstep(.35,.65,D.a));c=mix(c,vec3(.09,.19,.06),smoothstep(.35,.65,D.g));agua=smoothstep(.40,.60,D.b);}' +
       'n=normalize(n+fM*(1.-per*.6)*(1.-smoothstep(5000.,14000.,d))*vec3(cp-k1,0.,cp-k2)*2.6);float ao=1.-.30*oc*smoothstep(.3,.9,oc)-.12*fM;float s=d<9000.?sombra(vW,n):1.;vec3 r=c*luz(n,ao,s);' +
@@ -64,15 +65,21 @@ window.CriarMundo = async function (T, cena, ren, celular, aviso) {
   // ---- sombra do sol: um mapa de profundidade em volta do ponto olhado, refeito só quando ele anda ou o sol muda
   var NS = celular ? 1024 : 2048, rs = new T.WebGLRenderTarget(NS, NS, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); rs.depthTexture = new T.DepthTexture(NS, NS, T.UnsignedIntType); rs.depthTexture.minFilter = rs.depthTexture.magFilter = T.NearestFilter;
   CL.U.sMap.value = rs.depthTexture; CL.U.sPx.value = 1 / NS; var cs = new T.OrthographicCamera(-1, 1, 1, -1, 1, 9000), fs = { x: 1e9, z: 0, r: 0, d: new T.Vector3() }, lanca = [], vz = new T.Scene(); vz.matrixAutoUpdate = false; var PROF = 'void main(){gl_FragColor=vec4(1.);}';
-  function lancador(o, vs, un, fs) { var mm = new T.ShaderMaterial({ uniforms: CL.uni(un || {}), vertexShader: vs, fragmentShader: fs || PROF, side: T.DoubleSide }); lanca.push({ o: o, m: mm }); return mm; }
+  // vivo = só entra na sombra de perto, refeita a todo quadro (carros andando e gente)
+  function lancador(o, vs, un, fs, vivo, pronto) { var mm = pronto || new T.ShaderMaterial({ uniforms: CL.uni(un || {}), vertexShader: vs, fragmentShader: fs || PROF, side: T.DoubleSide }); lanca.push({ o: o, m: mm, v: !!vivo }); return mm; }
+  function pinta(cs, alvo, n, x, z, raio, vivos) {
+    var s = CL.U.solD.value, y = alt(x, z); cs.left = cs.bottom = -raio; cs.right = cs.top = raio; cs.near = 1; cs.far = 5000; cs.position.set(x + s.x * 2500, y + s.y * 2500, z + s.z * 2500); cs.up.set(0, 1, 0); cs.lookAt(x, y, z); if (vivos) { cs.near = 2300; cs.far = 2700; } cs.updateMatrixWorld(); cs.updateProjectionMatrix();
+    var tx = 2 * raio / n, v = new T.Vector3(0, 0, 0).applyMatrix4(cs.matrixWorldInverse); cs.left -= v.x % tx; cs.right -= v.x % tx; cs.top -= v.y % tx; cs.bottom -= v.y % tx; cs.updateProjectionMatrix();
+    var guarda = [], L = lanca.filter(function (l) { return vivos || !l.v; }), pais = []; L.forEach(function (l) { l.o.traverse(function (k) { if (k.isMesh) { guarda.push([k, k.material]); k.material = l.m; } }); }); L.forEach(function (l) { var p = l.o, ok = true; while (p) { if (!p.visible) ok = false; p = p.parent; } if (ok) vz.children.push(l.o); });
+    var av = ren.autoClear; ren.autoClear = true; ren.setRenderTarget(alvo); ren.render(vz, cs); ren.setRenderTarget(null); ren.autoClear = av; vz.children.length = 0; guarda.forEach(function (g) { g[0].material = g[1]; }); return tx;
+  }
   function sombreia(x, z, raio, forca) {
     var s = CL.U.solD.value; raio = Math.max(70, Math.min(celular ? 1100 : 2400, raio)); raio = Math.pow(1.35, Math.ceil(Math.log(raio) / Math.log(1.35)));
     if (!forca && Math.hypot(x - fs.x, z - fs.z) < raio * .16 && raio === fs.r && fs.d.distanceToSquared(s) < 1e-6) return; fs.x = x; fs.z = z; fs.r = raio; fs.d.copy(s);
-    var y = alt(x, z); cs.left = cs.bottom = -raio; cs.right = cs.top = raio; cs.near = 1; cs.far = 5000; cs.position.set(x + s.x * 2500, y + s.y * 2500, z + s.z * 2500); cs.up.set(0, 1, 0); cs.lookAt(x, y, z); cs.updateMatrixWorld(); cs.updateProjectionMatrix();
-    var tx = 2 * raio / NS, v = new T.Vector3(0, 0, 0).applyMatrix4(cs.matrixWorldInverse); cs.left -= v.x % tx; cs.right -= v.x % tx; cs.top -= v.y % tx; cs.bottom -= v.y % tx; cs.updateProjectionMatrix();
-    CL.U.sMat.value.multiplyMatrices(cs.projectionMatrix, cs.matrixWorldInverse); CL.U.sBi.value.set((.10 + tx * .55) / 4999, .06 + tx * 1.1); CL.U.sOn.value = 0; var vis = [], guarda = [];
-    lanca.forEach(function (l) { l.o.traverse(function (k) { if (k.isMesh) { guarda.push([k, k.material, k.parent]); k.material = l.m; } }); });
-    var pais = lanca.map(function (l) { return l.o.parent; }); lanca.forEach(function (l) { vz.children.push(l.o); }); var av = ren.autoClear; ren.autoClear = true; ren.setRenderTarget(rs); ren.render(vz, cs); ren.setRenderTarget(null); ren.autoClear = av; vz.children.length = 0; guarda.forEach(function (g) { g[0].material = g[1]; }); CL.U.sOn.value = 1;
+    CL.U.sOn.value = 0; var tx = pinta(cs, rs, NS, x, z, raio, false); CL.U.sMat.value.multiplyMatrices(cs.projectionMatrix, cs.matrixWorldInverse); CL.U.sBi.value.set((.10 + tx * .55) / 4999, .06 + tx * 1.1); CL.U.sOn.value = 1;
   }
-  return { D: D, m: m, alt: alt, solo: solo, agua: agua, centro: centro, UT: UT, SOLO: SOLO, niveis: niveis, lancador: lancador, sombreia: sombreia, ceu: ceu, leve: celular, terreno: gT };
+  // segunda camada: nítida, em volta de quem anda ou dirige
+  var r2 = null, n2 = 0, c2 = new T.OrthographicCamera(-1, 1, 1, -1, 1, 5000); function detalhe(n) { n2 = celular ? 0 : n; CL.U.sCf2.value.w = 0; if (r2) { r2.dispose(); r2 = null; } if (!n2) return; r2 = new T.WebGLRenderTarget(n2, n2, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); r2.depthTexture = new T.DepthTexture(n2, n2, T.UnsignedIntType); r2.depthTexture.minFilter = r2.depthTexture.magFilter = T.NearestFilter; CL.U.sMap2.value = r2.depthTexture; }
+  function sombraPerto(x, z, raio) { if (!n2 || !raio) { CL.U.sCf2.value.w = 0; return; } CL.U.sCf2.value.w = 0; var g = CL.U.sMap2.value; CL.U.sMap2.value = null; var tx = pinta(c2, r2, n2, x, z, raio, true); CL.U.sMap2.value = g; CL.U.sMat2.value.multiplyMatrices(c2.projectionMatrix, c2.matrixWorldInverse); CL.U.sCf2.value.set(1 / n2, (.035 + tx * .9) / 400, .02 + tx * 1.1, 1); }
+  return { D: D, m: m, alt: alt, solo: solo, agua: agua, centro: centro, UT: UT, TER: TER, SOLO: SOLO, niveis: niveis, lancador: lancador, sombreia: sombreia, sombraPerto: sombraPerto, detalhe: detalhe, ceu: ceu, leve: celular, terreno: gT };
 };
