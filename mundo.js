@@ -63,7 +63,7 @@ window.CriarMundo = async function (T, cena, ren, celular, aviso) {
   function niveis(cam, todos) { var f = 0; blocos.forEach(function (b) { var d = Math.max(0, Math.hypot(b.x - cam.position.x, b.z - cam.position.z) - 1448) + Math.max(0, cam.position.y - 1200) * .6, l = d < DL[0] ? 1 : d < DL[1] ? 2 : d < DL[2] ? 4 : 8; if (l === b.l || (f > 2 && !todos)) return; if (!b.g[l]) { f++; b.g[l] = geo(b.i, b.j, l); b.g[l].computeBoundingSphere(); } b.m.geometry = b.g[l]; b.l = l; }); }
 
   // ---- sombra do sol: um mapa de profundidade em volta do ponto olhado, refeito só quando ele anda ou o sol muda
-  var NS = celular ? 1024 : 2048, rs = new T.WebGLRenderTarget(NS, NS, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); rs.depthTexture = new T.DepthTexture(NS, NS, T.UnsignedIntType); rs.depthTexture.minFilter = rs.depthTexture.magFilter = T.NearestFilter;
+  var NS = celular ? 1024 : Math.min(4096, ren.capabilities.maxTextureSize), rs = new T.WebGLRenderTarget(NS, NS, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); rs.depthTexture = new T.DepthTexture(NS, NS, T.UnsignedIntType); rs.depthTexture.minFilter = rs.depthTexture.magFilter = T.NearestFilter;
   CL.U.sMap.value = rs.depthTexture; CL.U.sPx.value = 1 / NS; var cs = new T.OrthographicCamera(-1, 1, 1, -1, 1, 9000), fs = { x: 1e9, z: 0, r: 0, d: new T.Vector3() }, lanca = [], vz = new T.Scene(); vz.matrixAutoUpdate = false; var PROF = 'void main(){gl_FragColor=vec4(1.);}';
   // vivo = só entra na sombra de perto, refeita a todo quadro (carros andando e gente)
   function lancador(o, vs, un, fs, vivo, pronto) { var mm = pronto || new T.ShaderMaterial({ uniforms: CL.uni(un || {}), vertexShader: vs, fragmentShader: fs || PROF, side: T.DoubleSide }); lanca.push({ o: o, m: mm, v: !!vivo }); return mm; }
@@ -71,7 +71,7 @@ window.CriarMundo = async function (T, cena, ren, celular, aviso) {
     var s = CL.U.solD.value, y = alt(x, z); cs.left = cs.bottom = -raio; cs.right = cs.top = raio; cs.near = 1; cs.far = 5000; cs.position.set(x + s.x * 2500, y + s.y * 2500, z + s.z * 2500); cs.up.set(0, 1, 0); cs.lookAt(x, y, z); if (vivos) { cs.near = 2300; cs.far = 2700; } cs.updateMatrixWorld(); cs.updateProjectionMatrix();
     var tx = 2 * raio / n, v = new T.Vector3(0, 0, 0).applyMatrix4(cs.matrixWorldInverse); cs.left -= v.x % tx; cs.right -= v.x % tx; cs.top -= v.y % tx; cs.bottom -= v.y % tx; cs.updateProjectionMatrix();
     var guarda = [], L = lanca.filter(function (l) { return vivos || !l.v; }), pais = []; L.forEach(function (l) { l.o.traverse(function (k) { if (k.isMesh) { guarda.push([k, k.material]); k.material = l.m; } }); }); L.forEach(function (l) { var p = l.o, ok = true; while (p) { if (!p.visible) ok = false; p = p.parent; } if (ok) vz.children.push(l.o); });
-    var av = ren.autoClear; ren.autoClear = true; ren.setRenderTarget(alvo); ren.render(vz, cs); ren.setRenderTarget(null); ren.autoClear = av; vz.children.length = 0; guarda.forEach(function (g) { g[0].material = g[1]; }); return tx;
+    var av = ren.autoClear; ren.autoClear = true; ren.setRenderTarget(alvo); ren.info.render.frame++; /* sem isto o three não reenvia árvores e carros que mudaram neste quadro */ ren.render(vz, cs); ren.setRenderTarget(null); ren.autoClear = av; vz.children.length = 0; guarda.forEach(function (g) { g[0].material = g[1]; }); return tx;
   }
   function sombreia(x, z, raio, forca) {
     var s = CL.U.solD.value; raio = Math.max(70, Math.min(celular ? 1100 : 2400, raio)); raio = Math.pow(1.35, Math.ceil(Math.log(raio) / Math.log(1.35)));
