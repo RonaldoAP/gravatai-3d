@@ -51,7 +51,7 @@
       casacultura: { n: 'Casa de Cultura', t: 'A antiga prefeitura, em frente à praça. Laterais e fundos são estimados.', p: [-100.5, 4.2, -88.4], d: 14.5, e: 2, a: 105, gira: 1, dm: 22 },
       coberta: { n: 'Rua Coberta', t: 'Fica entre as duas praças do Centro. Dá para entrar a pé pelas duas pontas. Planta pela vista aérea e interior por fotos; mesas e boxes são aproximados.', p: [-72, 4, -50], d: 46, e: 9, a: 255, gira: 1, dm: 84 },
       mercado: { n: 'Mercado Público', t: 'O antigo salão de arcos na Adolfo Inácio de Barcelos, esquina com a Centenário. Medidas pela vista aérea e por fotos da rua; os fundos são aproximados.', p: [735, 5, 252], d: 62, e: 11, a: 62, gira: 1, dm: 112 },
-      shopping: { n: 'Shopping Gravataí', t: 'A marquise em gota da entrada e o hotel ao lado. Medidas estimadas por fotos.', p: [-362, 9, 644], d: 74, e: 6, a: 170, gira: 1, dm: 92 },
+      shopping: { n: 'Shopping Gravataí', t: 'A entrada de vidro verde sob a marquise em gota, o letreiro do gramado e o hotel ao lado. Planta do mapa; medidas estimadas por fotos.', p: [-358, 8, 640], d: 66, e: 5, a: 184, gira: 1, dm: 92 },
       estadio: { n: 'Estádio do Cerâmica', t: 'Antônio Vieira Ramos, o Vieirão. O campo é do mapa; as arquibancadas são estimadas.', p: [-412, 2, -1046], d: 175, e: 26, a: 62, gira: 1, dm: 240 },
       hospital: { n: 'Hospital Dom João Becker', t: 'A marquise segue fotos. A posição exata e os fundos são estimados.', p: [-151, 7, -384], d: 52, e: 9, a: 302, gira: 1, dm: 74 },
       prefeitura: { n: 'Prefeitura', t: 'Centro administrativo, na Estrada Itacolomi. Altura e detalhes são estimados.', p: [-1893, 4, -2736], d: 60, e: 9, a: 322, gira: 1, dm: 92 },
