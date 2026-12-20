@@ -162,7 +162,9 @@
 
   function aPe() { return modo === 'passeio' || modo === 'dirigir'; }
   // ---- marcadores
-  var pinos = [], pv = new T.Vector3(), tp = 0; function marcadores() {
+  // localização ao lado do símbolo: lugar aberto, rua ou bairro que está no centro da tela
+  var onde_ = '', tOn = 0; function ondeEsta() { var ag = performance.now(); if (modo !== 'vista' || voo || ag < tOn) return; tOn = ag + 350; var g = ctl.target, d = cam.position.distanceTo(g), v = VISTAS[atual], n = v && atual !== 'cidade' && d > v.d * .55 && Math.hypot(g.x - v.p[0], g.z - v.p[2]) < Math.max(60, v.d * .35) ? v.n : d > 5200 ? 'Gravataí' : d > 1500 ? bairroEm(g.x, g.z) : lugarNome(g.x, g.z); if (n !== onde_) { onde_ = n; $('#onde b').textContent = n; } }
+  var pinos = [], pv = new T.Vector3(), tp = 0; function marcadores() { ondeEsta();
     var W = innerWidth, H = innerHeight, oc = [], esq = 0; pinos.forEach(function (p) {
       var d = cam.position.distanceTo(p.v), vis = modo === 'vista' && (!voo || voo.dur < 1) && !(VISTAS[atual] && VISTAS[atual].gira); if (p.k) { vis = vis && p.k !== atual && (p.k === 'centro' ? d > 5000 : 'igreja acores colegio museu praca casacultura mercado shopping estadio hospital prefeitura'.indexOf(p.k) >= 0 ? d < 3200 && d > 60 : p.k === 'parcao' ? d < 6500 && d > 300 : d > 1500 && d < 26000); } else { var alc = W < 700 ? .7 : 1; vis = vis && atual !== 'igreja' && atual !== 'acores' && d > 700 && d < (p.t === 1 ? 9000 : 3600) * alc && cam.position.y > 420; }
       if (vis) { pv.copy(p.v).project(cam); var x = (pv.x * .5 + .5) * W, y = (.5 - pv.y * .5) * H; if (pv.z > 1 || (y < 165 && x < esq + 480) || x < esq + 30 + (p.l || 80) / 2 || x > W - 30 || y < 96 || y > H - (W < 700 ? 150 : 60)) vis = false; else { if (!p.l) p.l = p.e.offsetWidth || 80; var m = p.l / 2 + 8, al = p.k ? 46 : 18; for (var i = 0; i < oc.length; i++) { var o = oc[i]; if (Math.abs(o[0] - x) < o[2] + m && Math.abs(o[1] - y) < (o[3] + al) / 2 + 4) { vis = false; break; } } if (vis) { oc.push([x, y, m, al]); p.e.style.transform = 'translate(' + (x - p.l / 2).toFixed(1) + 'px,' + (y - al).toFixed(1) + 'px)'; } } }

@@ -40,7 +40,7 @@ window.CriarCentro = function (T, MU, PD, cena, celular) {
       else if (t === 'rolo') abre(.02, top, .16, e.cor ? c : cor('#b9bab6'), 11); else if (t === 'garagem' || t === 'portao') abre(.02, Math.min(top, 2.8), .20, e.cor ? c : ESC, t === 'garagem' ? 11 : 15, VID);
       else if (t === 'grade') abre(.02, top, .5, e.cor ? c : ESC, 15, VID); else if (t === 'janela') { var j0 = Math.min(1, ht * .3); abre(j0, Math.min(top, j0 + 1.3), .14, BRA, 5, VID); }
       else if (t === 'recuo') { abre(.02, top, 1.7, e.cor ? c : ALU, 12, VID); } else if (t === 'coluna') { S.q(u0, 0, u1, ht, 0, pc, mp); S.caixa(u0, -1, u1, ht, 0, .12, pc, mp); } else S.q(u0, 0, u1, ht, 0, pc, mp);
-      if (let_) { var i = letreiro(e.let, w - .1, hl); var yl = ht - hl - .12, mq_ = f.marquise; if (mq_ && yl < mq_.h + .25 && mq_.h < yl + hl) yl = mq_.h + .26; if (i >= 0) S.caixa(u0 + .05, yl, u1 - .05, yl + hl, .01, .16, cor(e.let.cor, '#333333'), 16, null, i / 255); }
+      if (let_) { var i = letreiro(e.let, w - .1, hl); var yl = ht - hl - .12, mq_ = f.marquise; if (mq_ && mq_.h < yl + hl + .05) yl = mq_.h - hl > 2.35 ? mq_.h - hl - .04 : mq_.h + .26; if (i >= 0) S.caixa(u0 + .05, yl, u1 - .05, yl + hl, .01, .16, cor(e.let.cor, '#333333'), 16, null, i / 255); }
     });
   }
   function volume(f, u, a) { var r = null; (f.volumes || []).forEach(function (v) { var A = v.a || [0, 1]; if (u >= A[0] && u <= A[1] && a >= (v.de || 1) && a <= (v.ate || 99)) r = v; }); return r; }
@@ -82,6 +82,10 @@ window.CriarCentro = function (T, MU, PD, cena, celular) {
     for (i = 0; i < n; i++) { var a = P[i], b = P[(i + 1) % n]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < .05) continue; var S = Parede(a, b, fora, y0), f = fs[i], m2 = mp === 17 ? 4 : mp;
       if (!f) { S.q(0, -1.5, S.L, h, 0, mp === 1 || mp === 17 || mp === 4 ? cp : esc(cp, .93), mp === 1 || mp === 4 ? mp : m2 === 4 ? 4 : 0); continue; }
       terreo(S, f, ht, cp, m2); andares(S, f, ht, hc, cp, mp, nA); if (pl > .01) { var cpl = f.platibanda && f.platibanda.cor ? cor(f.platibanda.cor) : cp; S.q(0, hc, S.L, h, 0, cpl, m2); S.caixa(0, h - .09, S.L, h, -.18, .06, esc(cpl, .92), 6); }
+      // peças soltas da fachada, em metros a partir da ponta esquerda de quem olha da rua: painel, moldura, totem, pilar, janela avulsa e ar-condicionado
+      (f.pecas || []).forEach(function (z) { var mz = MAT[z.mat] === undefined ? 0 : MAT[z.mat], u0 = z.u, u1 = z.u + z.w, d0 = z.d0 || 0, d1 = z.d1 === undefined ? .12 : z.d1; if (z.let && z.let.txt) { var il = letreiro(z.let, z.w, z.h); if (il >= 0) { S.caixa(u0, z.y, u1, z.y + z.h, d0, d1, cor(z.let.cor, '#333333'), 16, null, il / 255); return; } } S.caixa(u0, z.y, u1, z.y + z.h, d0, d1, cor(z.cor), mz === 17 ? 4 : mz); });
+      (f.janelas || []).forEach(function (z) { var d = (z.d || 0) + .05; S.q(z.u, z.y, z.u + z.w, z.y + z.h, d, z.esq ? cor(z.esq) : BRA, z.t === 'vitrine' ? 12 : 5, z.vid ? cor(z.vid) : VID, z.t === 'veneziana' ? .5 : z.t === 'arco' ? .75 : z.t === 'basculante' ? .25 : 0); S.caixa(z.u - .06, z.y - .07, z.u + z.w + .06, z.y, d - .05, d + .06, cor('#b5b1a6'), 6); });
+      (f.ac || []).forEach(function (z) { S.caixa(z[0], z[1], z[0] + .78, z[1] + .52, .05, .38, cor('#d9d8d2'), 14); });
       (f.faixas || []).forEach(function (z) { S.caixa(0, z.y, S.L, z.y + (z.h || .25), 0, z.prof || .08, cor(z.cor, '#dddddd'), 0); }); if (f.marquise) { var M = f.marquise; S.caixa((M.de || 0) * S.L, M.h, (M.ate === undefined ? 1 : M.ate) * S.L, M.h + .22, 0, M.prof || 1, cor(M.cor, '#cfcbc0'), 6); } }
     teto(q, P, y0, h, pl, cp); forma.push({ p: [].concat.apply([], P), y: y0 + h }); PD.guarda(forma[forma.length - 1], Math.min.apply(0, P.map(function (p) { return p[0]; })), Math.min.apply(0, P.map(function (p) { return p[1]; })), Math.max.apply(0, P.map(function (p) { return p[0]; })), Math.max.apply(0, P.map(function (p) { return p[1]; })));
   }
