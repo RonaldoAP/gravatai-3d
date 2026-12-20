@@ -8,7 +8,7 @@
   var ren; try { ren = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return falha('Não consegui ligar o 3D neste aparelho.'); }
   var PR = Math.min(devicePixelRatio || 1, celular ? 1.5 : 2); ren.setPixelRatio(PR); ren.outputEncoding = T.LinearEncoding; ren.info.autoReset = false;
   var cena = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, 1, 70000), ctl = new T.OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.rotateSpeed = .5; ctl.zoomSpeed = 1.5; ctl.screenSpacePanning = false; ctl.minDistance = 30; ctl.maxDistance = 42000; ctl.maxPolarAngle = 1.5; ctl.enabled = false;
-  function carrega(src) { return new Promise(function (ok, er) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { er(Error(src)); }; document.head.appendChild(s); }); }
+  function carrega(src) { return new Promise(function (ok, er) { var s = document.createElement('script'); s.src = src + (window.VERSAO ? '?v=' + window.VERSAO : ''); s.onload = ok; s.onerror = function () { er(Error(src)); }; document.head.appendChild(s); }); }
   function passo(v) { barra.style.width = v * 100 + '%'; return new Promise(function (r) { setTimeout(r, 16); }); }
   var MU, PD, VI, VD, MA, PE, EF, LJ, refazSombra = false, modo = 'abertura', voo = null, VISTAS, atual = '', giro = false, leve = false;
 
