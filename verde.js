@@ -1,7 +1,7 @@
 /* Árvores: posições sorteadas sobre a cobertura do solo do satélite (mata, parque, quintal). Perto da câmera, árvore com tronco e copa de várias massas; longe, copas simples por bloco. */
 window.CriarVerde = function (T, MU, cena, celular, evita, fixas, ren) {
   'use strict';
-  var m = MU.m, CL = window.CLIMA, alt = MU.alt, g = new T.Group(); cena.add(g);
+  var m = MU.m, CL = window.CLIMA, alt = MU.alt, g = new T.Group(); cena.add(g); g.userData.espelha = celular ? 0 : 1;
   var AR = window.CriarArvores(T, ren, celular);
   // ---- sorteio por bloco
   var BL = m.bl, PS = 8.6, blocos = {}, h = function (a, b, c) { var x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return x - Math.floor(x); };
