@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310231d'/%3E%3Cpath d='M3 23l8-11 4 5 4-7 10 13z' fill='%23f0643c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="estilo.css?v=9f160b65">
+<link rel="stylesheet" href="estilo.css?v=b0256c70">
 </head>
 <body>
 <canvas id="cena" aria-label="Gravataí em 3D. Arraste para mover o mapa, use a roda ou a pinça para aproximar e o botão direito para girar."></canvas>
@@ -25,7 +25,7 @@
 <button data-ir="museu"><svg viewBox="0 0 24 24"><path d="M3 8.500 12 4l9 4.500M5 8.500V20h14V8.500M3 20h18M8 20v-4.500a1.500 1.500 0 0 1 3 0V20M13.500 11.500h2.500V15h-2.500z"/></svg>Museu</button>
 <button data-ir="praca"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20l1-4h10l1 4M12 16V9M12 9c0-3-4-3-4 0M12 9c0-3 4-3 4 0"/></svg>Praças</button>
 <button data-ir="acores"><svg viewBox="0 0 24 24"><path d="M3 10.500 12 5l9 5.500M5 10v10h14V10M3 20h18M8 13h2.500v3H8zM14 20v-6h2.500v6"/></svg>Casa dos Açores</button>
-<button data-ir="casacultura"><svg viewBox="0 0 24 24"><path d="M4 20V6h16v14M2.500 20h19M4 12.500h16M10.500 20v-4a1.500 1.500 0 0 1 3 0v4M7 9h1.500M15.500 9H17M11.200 9h1.600M5 6V4h14v2"/></svg>Casa de Cultura</button><button data-ir="coberta"><svg viewBox="0 0 24 24"><path d="M3 20V12h18v8M3 12c2-6 16-6 18 0M8 20v-5h8v5"/></svg>Rua Coberta</button>
+<button data-ir="casacultura"><svg viewBox="0 0 24 24"><path d="M4 20V6h16v14M2.500 20h19M4 12.500h16M10.500 20v-4a1.500 1.500 0 0 1 3 0v4M7 9h1.500M15.500 9H17M11.200 9h1.600M5 6V4h14v2"/></svg>Casa de Cultura</button><button data-ir="coberta"><svg viewBox="0 0 24 24"><path d="M3 20V12h18v8M3 12c2-6 16-6 18 0M8 20v-5h8v5"/></svg>Rua Coberta</button><button data-ir="mercado"><svg viewBox="0 0 24 24"><path d="M3 20v-7a9 7.500 0 0 1 18 0v7zM8 20v-5h3v5M13 20v-5h3v5"/></svg>Mercado Público</button>
 <button data-ir="shopping"><svg viewBox="0 0 24 24"><path d="M2.500 9.500C7 5 18 5 21.500 8c-3 2.500-14 3.500-19 1.500zM12 10.500V20M5 20v-7h14v7M2.500 20h19"/></svg>Shopping</button>
 <button data-ir="estadio"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 7v10M3 10h3v4H3M21 10h-3v4h3"/><circle cx="12" cy="12" r="2"/></svg>Estádio</button>
 <button data-ir="parcao"><svg viewBox="0 0 24 24"><path d="M12 21v-7M12 14c-4 0-6-2-6-5a6 6 0 0 1 12 0c0 3-2 5-6 5zM12 14V9M3 21h18"/></svg>Parcão</button>
@@ -52,8 +52,8 @@
 <p><a href="creditos.html" target="_blank" rel="noopener">Fontes e licenças dos dados</a></p>
 </dialog>
 <div id="carga"><img src="logo.webp" alt="Gravataí 3D" width="840" height="663" fetchpriority="high"><div class="barra"><i></i></div><p id="erro" hidden></p><small>Mapa © colaboradores do OpenStreetMap</small></div>
-<script>window.VERSAO="9f160b65"</script>
-<script src="vendor/three.min.js?v=9f160b65"></script><script src="vendor/GLTFLoader.js?v=9f160b65"></script><script src="vendor/meshopt_decoder.js?v=9f160b65"></script>
-<script src="clima.js?v=9f160b65"></script><script src="asfalto.js?v=9f160b65"></script><script src="mundo.js?v=9f160b65"></script><script src="predios.js?v=9f160b65"></script><script src="veiculos.js?v=9f160b65"></script><script src="motos.js?v=9f160b65"></script><script src="centro.js?v=9f160b65"></script><script src="mapa.js?v=9f160b65"></script><script src="vias.js?v=9f160b65"></script><script src="arvores.js?v=9f160b65"></script><script src="verde.js?v=9f160b65"></script><script src="marcos.js?v=9f160b65"></script><script src="movimento.js?v=9f160b65"></script><script src="gente.js?v=9f160b65"></script><script src="pedestres.js?v=9f160b65"></script><script src="efeitos.js?v=9f160b65"></script><script src="espelhos.js?v=9f160b65"></script><script src="lojas.js?v=9f160b65"></script><script src="som.js?v=9f160b65"></script><script src="capim.js?v=9f160b65"></script><script src="chuva.js?v=9f160b65"></script><script src="radar.js?v=9f160b65"></script><script src="detalhes.js?v=9f160b65"></script><script src="vida.js?v=9f160b65"></script><script src="app.js?v=9f160b65"></script>
+<script>window.VERSAO="b0256c70"</script>
+<script src="vendor/three.min.js?v=b0256c70"></script><script src="vendor/GLTFLoader.js?v=b0256c70"></script><script src="vendor/meshopt_decoder.js?v=b0256c70"></script>
+<script src="clima.js?v=b0256c70"></script><script src="asfalto.js?v=b0256c70"></script><script src="mundo.js?v=b0256c70"></script><script src="predios.js?v=b0256c70"></script><script src="veiculos.js?v=b0256c70"></script><script src="motos.js?v=b0256c70"></script><script src="centro.js?v=b0256c70"></script><script src="mapa.js?v=b0256c70"></script><script src="vias.js?v=b0256c70"></script><script src="arvores.js?v=b0256c70"></script><script src="verde.js?v=b0256c70"></script><script src="marcos.js?v=b0256c70"></script><script src="movimento.js?v=b0256c70"></script><script src="gente.js?v=b0256c70"></script><script src="pedestres.js?v=b0256c70"></script><script src="efeitos.js?v=b0256c70"></script><script src="espelhos.js?v=b0256c70"></script><script src="lojas.js?v=b0256c70"></script><script src="som.js?v=b0256c70"></script><script src="capim.js?v=b0256c70"></script><script src="chuva.js?v=b0256c70"></script><script src="radar.js?v=b0256c70"></script><script src="detalhes.js?v=b0256c70"></script><script src="vida.js?v=b0256c70"></script><script src="app.js?v=b0256c70"></script>
 </body>
 </html>
