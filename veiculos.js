@@ -1,4 +1,13 @@
-/* Veículos modelados por seções (em metros, frente em +x). Parte: 0 pintura, 1 vidro, 2 borracha e plástico, 3 farol, 4 lanterna, 5 roda, 6 carga clara. */
+/* Modelos de perto: vêm do Blender (scripts/veiculos.py), dois níveis por tipo, com máscara de vidro, plástico, frisos e luzes. */
+window.AbrirVeiculos = function (T, celular, aniso) {
+  var V = window.VEICULOS, NT = 6, n = celular ? 512 : 1024, d = new Uint8Array(n * n * 4 * NT); function le(b, A) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new A(u.buffer); }
+  function img(src, f) { return new Promise(function (ok, er) { var im = new Image(); im.onerror = er; im.onload = function () { var c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = n; for (var k = 0; k < NT; k++) { x.drawImage(im, 0, k * 1024, 1024, 1024, 0, 0, n, n); f(x.getImageData(0, 0, n, n).data, k * n * n * 4); } ok(); }; im.src = src; }); }
+  return img(V.c, function (p, o) { for (var i = 0; i < p.length; i += 4) { d[o + i] = p[i]; d[o + i + 1] = p[i + 1]; d[o + i + 2] = p[i + 2]; } }).then(function () { return img(V.m, function (p, o) { for (var i = 0; i < p.length; i += 4) d[o + i + 3] = p[i]; }); }).then(function () {
+    var t = new T.DataArrayTexture(d, n, n, NT), r = {}; t.format = T.RGBAFormat; t.type = T.UnsignedByteType; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true;
+    Object.keys(V.t).forEach(function (k) { var q = V.t[k]; r[k] = { ud: q.ud, cam: q.cam, l: q.l.map(function (l) { var g = new T.BufferGeometry(), p = le(l.p, Int16Array), f = new Float32Array(p.length); for (var i = 0; i < p.length; i++) f[i] = p[i] / 4000; g.setAttribute('position', new T.BufferAttribute(f, 3)); g.setAttribute('normal', new T.BufferAttribute(le(l.n, Int8Array), 3, true)); g.setAttribute('uvm', new T.BufferAttribute(le(l.u, Uint16Array), 2, true)); g.setAttribute('pt', new T.BufferAttribute(le(l.k, Uint8Array), 1)); g.setAttribute('rc', new T.BufferAttribute(le(l.r, Uint8Array), 1)); g.setAttribute('ao', new T.BufferAttribute(le(l.a, Uint8Array), 1, true)); g.setIndex(new T.BufferAttribute(le(l.i, Uint16Array), 1)); g.userData = q.ud; return g; }) }; }); delete window.VEICULOS; return { tex: t, t: r };
+  });
+};
+/* Veículos de longe, modelados por seções (em metros, frente em +x). Parte: 0 pintura, 1 vidro, 2 borracha e plástico, 3 farol, 4 lanterna, 5 roda, 6 carga clara. */
 window.CriarVeiculos = function (T, leve) {
   'use strict';
   // seção: x, base, meia largura no ombro, altura do ombro, meia largura do teto, altura do teto | faixa até a próxima: b lataria, w para-brisa, v janela, p coluna
