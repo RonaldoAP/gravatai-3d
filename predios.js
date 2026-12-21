@@ -93,5 +93,57 @@ window.CriarPredios = function (T, MU, cena, celular, tex) {
   function topo(x, z) { var q = acha(x, z, 0); return q ? (q.p ? q.y : q[6]) : -1e9; }
     // contornos vistos de cima, para o mapinha
   function contornos(x0, z0, x1, z1, f) { var vi = new Set(); garante((x0 + x1) / 2, (z0 + z1) / 2); for (var a = Math.floor(x0 / CE); a <= Math.floor(x1 / CE); a++) for (var b = Math.floor(z0 / CE); b <= Math.floor(z1 / CE); b++) (gr[a + ',' + b] || []).forEach(function (q) { if (vi.has(q) || q.muro) return; vi.add(q); if (q.p) return f(q.p); var c = q[4], s = q[5], w = q[2], d = q[3]; f([q[0] - w * c + d * s, q[1] - w * s - d * c, q[0] + w * c + d * s, q[1] + w * s - d * c, q[0] + w * c - d * s, q[1] + w * s + d * c, q[0] - w * c - d * s, q[1] - w * s + d * c]); }); }
-  return { ini: ini2, sem: SEM, sr: SR, tel: TEL, forma: function (i) { return FORMA[i]; }, contornos: contornos, guarda: guarda, acha: acha, total: n + D.qn.length, bate: bate, topo: topo, quadro: function (cam) { if (!celular) return; var baixo = cam.position.y - MU.alt(cam.position.x, cam.position.z) < 45; blocos.forEach(function (b) { var d = Math.max(0, Math.hypot(b.x - cam.position.x, b.z - cam.position.z, cam.position.y * .8) - 600); b.ge.instanceCount = Math.max(1, Math.ceil(b.n * (baixo ? (d < 1700 ? 1 : d < 3200 ? .7 : d < 6000 ? .4 : .16) : d < 2300 ? 1 : d < 4500 ? .6 : d < 9000 ? .35 : .16))); }); } };
+  // ---- detalhes de verdade perto da câmera: kit do Blender (scripts/blender_predios.py) com condensadora de ar, sacada de vidro e de grade,
+  //      toldo listrado, caixa de porta de enrolar, caixa d'água de fibra, antena e medidor, postos pela mesma grade de vãos das janelas pintadas.
+  //      Um desenho por tipo de peça; refeito quando a câmera anda 12 m; some de longe e do alto
+  var DET = null, kitPede = false, uX = 1e9, uZ = 1e9, RAIO = celular ? 90 : 150, CAP = { ar: 1400, sacada_v: 900, sacada_g: 500, toldo: 700, enrolar: 500, caixa: 450, antena: 260, medidor: 320 };
+  function hh(a, b) { var t = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return t - Math.floor(t); }
+  function kitCarrega() { kitPede = true; var sc_ = document.createElement('script'); sc_.src = 'modelos/predios-kit.glb.js' + (window.VERSAO ? '?v=' + window.VERSAO : ''); sc_.onerror = function () { console.warn('kit de prédios não carregou'); };
+    sc_.onload = function () { try { var b_ = atob(window.PREDIOS_KIT), u_ = new Uint8Array(b_.length); for (var k = 0; k < b_.length; k++) u_[k] = b_.charCodeAt(k); delete window.PREDIOS_KIT; var L_ = new T.GLTFLoader(); L_.setMeshoptDecoder(window.MeshoptDecoder);
+      L_.parse(u_.buffer, '', function (r_) { var ge = {}; r_.scene.traverse(function (o_) { if (o_.isMesh && o_.geometry.attributes.color) { var g2 = o_.geometry; g2.setAttribute('cor', g2.attributes.color); g2.deleteAttribute('color'); ge[o_.name] = g2; } }); monta(ge); }, function (e_) { console.warn('kit', e_); }); } catch (e_) { console.warn('kit', e_); } }; document.head.appendChild(sc_); }
+  function monta(ge) {
+    var mat = new T.ShaderMaterial({ uniforms: CL.uni(), defines: def, side: T.DoubleSide,
+      vertexShader: 'attribute vec4 cor;varying vec3 vW;varying vec4 vC;void main(){vec4 c=cor;\n#ifdef USE_INSTANCING_COLOR\nif(c.a>.25&&c.a<.75)c.rgb*=instanceColor;\n#endif\nvC=c;vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+      fragmentShader: CL.GLSL + 'varying vec3 vW;varying vec4 vC;void main(){vec3 n=normalize(cross(dFdx(vW),dFdy(vW))),V=normalize(olho-vW);if(dot(n,V)<0.)n=-n;float s=sombra(vW,n),vid=step(vC.a,.25);vec3 b=vC.rgb*(.94+.10*ns(vW.xz*3.+vW.y));vec3 c=b*luz(n,1.,s);if(vid>.5){vec3 r=espelho(reflect(-V,n),vW,0.);c=vec3(.03,.04,.05)*luz(n,1.,s)+r*(.14+.6*pow(1.-max(0.,dot(n,V)),4.));}gl_FragColor=fim(nevoa(c,vW));}' });
+    DET = { g: new T.Group(), m: {} }; g.add(DET.g);
+    Object.keys(CAP).forEach(function (k) { if (!ge[k]) return; var n_ = celular ? Math.ceil(CAP[k] / 2) : CAP[k], im = new T.InstancedMesh(ge[k], mat, n_); im.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n_ * 3).fill(1), 3); im.count = 0; im.frustumCulled = false; im.matrixAutoUpdate = false; DET.g.add(im); DET.m[k] = { im: im, n: 0, cap: n_ }; });
+    uX = 1e9; }
+  var M4 = new T.Matrix4(), QQ = new T.Quaternion(), VP = new T.Vector3(), VS_ = new T.Vector3(), EY = new T.Vector3(0, 1, 0), CC = new T.Color();
+  var TOL = ['#b8352b', '#2f7d4f', '#2d5fa8', '#d9a62e', '#d0652b', '#e8e6df', '#7a2f5a', '#3c4f63'], GRD = ['#f1f0ea', '#25282a', '#2f4f3e', '#8c2f24'], ENR = ['#c9cbcc', '#eeeeea', '#5d6b75', '#2e5d8c'];
+  function poe(k, x, y, z, th, sx, cor) { var q = DET.m[k]; if (!q || q.n >= q.cap) return; QQ.setFromAxisAngle(EY, th); VP.set(x, y, z); VS_.set(sx, 1, 1); M4.compose(VP, QQ, VS_); q.im.setMatrixAt(q.n, M4); CC.set(cor || '#ffffff'); q.im.instanceColor.setXYZ(q.n, CC.r, CC.g, CC.b); q.n++; }
+  function detalha(i, x, z) {
+    var us = D.pu[i], w = D.pw[i] / 10, d = D.pd[i] / 10, h = D.ph[i] / 10, pm = D.pm[i] / 10, y0 = D.py[i] / 10 + pm, an = D.pa[i] / 255 * Math.PI, s = SEM[i], r = Math.floor(SR[i] * 255) / 255, tel = TEL[i], H2 = h + pm;
+    if (w < 3 || d < 3 || h < 2.4 || us > 2) return; var ca = Math.cos(an), sa = Math.sin(an);
+    var pd = us === 2 ? 2.95 : 3.05, cm = us === 0 ? 3.2 + fract_(s * 13) * .7 : 2.8 + fract_(s * 17) * .5, nA = Math.max(1, Math.floor(h / pd + .25));
+    var pod = (us === 2 && H2 > 12 && w > 8 && d > 8 && fract_(r * 17.9) < .35) ? 1 + fract_(r * 3.7) * 1.4 : 0, pH = 3.6 + Math.floor(fract_(r * 9.1) * 2) * .9;
+    var fm = fract_(r * 11.3), bm = (us === 2 && h > 8 && w > 9 && d > 9) ? (fm < .28 ? 1 : fm < .46 ? 2 : 0) : (us === 1 && h > 5.5 && w > 8 && d > 8 && fm < .3 ? 1 : 0);
+    // lado da parede: 0 frente (+z), 1 (+x), 2 (-z), 3 (-x); u ao longo da parede como no shader
+    function lado(l, u, y, k, sx, cor, sai) { var L = l % 2 ? d : w, lx, lz, nx, nz; if (l === 0) { lx = u - w / 2; lz = d / 2; nx = 0; nz = 1; } else if (l === 1) { lx = w / 2; lz = d / 2 - u; nx = 1; nz = 0; } else if (l === 2) { lx = w / 2 - u; lz = -d / 2; nx = 0; nz = -1; } else { lx = -w / 2; lz = u - d / 2; nx = -1; nz = 0; }
+      lx += nx * (sai || .02); lz += nz * (sai || .02); var wx = nx * ca - nz * sa, wz = nx * sa + nz * ca; poe(k, x + lx * ca - lz * sa, y, z + lx * sa + lz * ca, Math.atan2(wx, wz), sx, cor); }
+    var tolC = TOL[Math.floor(fract_(s * 41.7) * TOL.length)], grdC = GRD[Math.floor(fract_(s * 19.3) * GRD.length)], enrC = ENR[Math.floor(fract_(s * 27.1) * ENR.length)];
+    for (var l = 0; l < 4; l++) {
+      var L = l % 2 ? d : w; if (L < 2.4) continue; var nV = Math.max(1, Math.floor(L / cm + .35)), pv = L / nV;
+      if (us === 2 && h >= 8.5 && l % 2 === 0 && fract_(s * 2.3) < .75) {          // prédio: colunas de sacadas e ar nas outras janelas
+        var par = fract_(s * 5.3) < .5 ? 0 : 1, tipo = fract_(s * 9.7) < .62 ? 'sacada_v' : 'sacada_g';
+        for (var a = 1; a < nA; a++) { var ya = a * pd; if (pod && ya < pH + .3) continue; for (var i2 = 0; i2 < nV; i2++) { var uu = (i2 + .5) * pv; if (pv > 2 && i2 % 2 === par && hh(i2 + s * 31, l) < .9) lado(l, uu, y0 + ya, tipo, Math.min(pv * .86, 3.4) / 2.6, grdC, .02); else if (hh(i2 * 3.1 + a + s * 17, l + a * .3) < .16) lado(l, uu, y0 + ya + .32, 'ar', 1, null, .02); } }
+      } else {                                                                         // casa, comércio e prédio sem sacada: ar em alguns vãos
+        for (var a2 = 0; a2 < nA; a2++) for (var i3 = 0; i3 < nV; i3++) { var y3 = a2 * pd + 2.2; if (y3 + .6 > h - .15 || pod && a2 === 0) continue; if (hh(i3 * 5.7 + s * 13, a2 + l * 2.1) < (us === 2 ? .14 : .09)) lado(l, (i3 + .2 + .6 * hh(i3, s)) * pv, y0 + y3, 'ar', 1, null, .02); }
+      }
+      if (l === 0 && (us === 1 || us === 2 && !pod) && h > 3.2) for (var i4 = 0; i4 < nV; i4++) { var e = hh(i4 + s * 7, 3.3); if (pv < 1.6) break; if (e < .5) lado(0, (i4 + .5) * pv, y0 + 2.55, 'toldo', pv * .88, tolC, .02); else if (e < .8) lado(0, (i4 + .5) * pv, y0 + 2.62, 'enrolar', pv * .9, enrC, .02); }
+    }
+    if (us < 2 && w > 5 && fract_(s * 61.3) < .6) lado(0, .6, y0 + 1.15, 'medidor', 1, null, .02);
+    if (us < 2 && !tel && !bm && !(us === 1 && r > .5 && w >= 6) && h < 10 && w > 5 && d > 5 && fract_(s * 33.1) < .62) { var par2 = H2 > 9 ? .6 + fract_(r * 5.3) * .8 : .3 + fract_(r * 5.3) * .6, lx2 = (r > .5 ? -1 : 1) * Math.min(w * .25, w / 2 - 1), lz2 = (fract_(r * 5) > .5 ? -1 : 1) * Math.min(d * .25, d / 2 - 1); poe('caixa', x + lx2 * ca - lz2 * sa, y0 + h - par2, z + lx2 * sa + lz2 * ca, an, 1, null); }
+    if (us === 0 && tel && fract_(s * 87.1) < .28) { var inc = .36 + (.52 - .36) * fract_(r * 7.3), eav = Math.max(H2 - inc * d * .5 * .55, 2.5) - pm; lado(1, Math.min(1.1, d * .3), y0 + eav - .55, 'antena', 1, null, .02); }
+  }
+  function refaz(X, Z) {
+    Object.keys(DET.m).forEach(function (k) { DET.m[k].n = 0; });
+    for (var a = Math.floor((X - RAIO - m.x0) / m.bl); a <= Math.floor((X + RAIO - m.x0) / m.bl); a++) for (var b = Math.floor((Z - RAIO - m.z0) / m.bl); b <= Math.floor((Z + RAIO - m.z0) / m.bl); b++) {
+      if (a < 0 || b < 0 || a >= nb || b >= nb) continue; var b2 = b * nb + a, cx = m.x0 + a * m.bl, cz = m.z0 + b * m.bl;
+      for (var i = ini2[b2]; i < ini2[b2] + D.pb[b2]; i++) { var x = cx + D.px[i] / 64, z = cz + D.pz[i] / 64; if (Math.abs(x - X) > RAIO || Math.abs(z - Z) > RAIO || Math.hypot(x - X, z - Z) > RAIO) continue; detalha(i, x, z); } }
+    Object.keys(DET.m).forEach(function (k) { var q = DET.m[k]; q.im.count = q.n; q.im.instanceMatrix.needsUpdate = true; q.im.instanceColor.needsUpdate = true; });
+  }
+  function detalhes(cam) {
+    var p = cam.position, alto = p.y - MU.alt(p.x, p.z); if (alto > 320) { if (DET) DET.g.visible = false; return; } if (!DET) { if (!kitPede) kitCarrega(); return; } DET.g.visible = true;
+    if (Math.hypot(p.x - uX, p.z - uZ) > 12) { uX = p.x; uZ = p.z; refaz(p.x, p.z); } }
+  return { ini: ini2, sem: SEM, sr: SR, tel: TEL, forma: function (i) { return FORMA[i]; }, contornos: contornos, guarda: guarda, acha: acha, total: n + D.qn.length, bate: bate, topo: topo, quadro: function (cam) { detalhes(cam); if (!celular) return; var baixo = cam.position.y - MU.alt(cam.position.x, cam.position.z) < 45; blocos.forEach(function (b) { var d = Math.max(0, Math.hypot(b.x - cam.position.x, b.z - cam.position.z, cam.position.y * .8) - 600); b.ge.instanceCount = Math.max(1, Math.ceil(b.n * (baixo ? (d < 1700 ? 1 : d < 3200 ? .7 : d < 6000 ? .4 : .16) : d < 2300 ? 1 : d < 4500 ? .6 : d < 9000 ? .35 : .16))); }); } };
 };

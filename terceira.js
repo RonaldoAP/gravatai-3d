@@ -44,7 +44,7 @@ window.CriarTerceira = function (T, GE, cena, celular, MU) {
     return url;
   }
   return {
-    lista: EL.map(function (r, i) { var n = (r.s === 'f' ? 'Mulher ' : 'Homem ') + (EL.slice(0, i + 1).filter(function (q) { return q.s === r.s; }).length); return n; }),
+    lista: EL.map(function (r, i) { if (r.rotulo) return r.rotulo; var n = (r.s === 'f' ? 'Mulher ' : 'Homem ') + (EL.slice(0, i + 1).filter(function (q) { return q.s === r.s; }).length); return n; }),
     escolhido: function () { return idx; },
     retrato: retrato,
     escolhe: function (i) { idx = Math.max(0, Math.min(EL.length - 1, i)); localStorage.setItem('grv_avatar', idx); monta(idx); },
