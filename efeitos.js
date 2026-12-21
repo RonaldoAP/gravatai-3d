@@ -79,6 +79,8 @@ window.CriarEfeitos = function (T, ren, celular) {
       var X = expo[vez]; mEX.uniforms.t.value = A.texture; mEX.uniforms.h.value = expo[1 - vez].texture; mEX.uniforms.k.value = novo ? 1 : 1 - Math.exp(-dt * 1.4); mEX.uniforms.f.value = n % 16; passa(mEX, X);
       bloom(A.texture); var q = mFF.uniforms; q.t.value = A.texture; q.a.value = mp[0].texture; q.b.value = mp[Math.min(1, mp.length - 1)].texture; q.o.value = rts[4].texture; q.x.value = X.texture; q.nb.value = Math.max(1, mp.length - 1); q.p.value.set(1 / W, 1 / H); passa(mFF, null); vez = 1 - vez; novo = false; ren.autoClear = ac;
     },
-    ligar: function (v) { ligado = v; novo = true; if (!v) ren.setRenderTarget(null); }, ligado: function () { return ligado; }, leve: function (v) { pouco = v; limpo = false; }, farta: function () { return farta; }, corte: function () { novo = true; }
+    ligar: function (v) { ligado = v; novo = true; if (!v) ren.setRenderTarget(null); }, ligado: function () { return ligado; }, leve: function (v) { pouco = v; limpo = false; }, farta: function () { return farta; }, corte: function () { novo = true; },
+    // materiais do pós-processamento que existem (para aquecer os shaders)
+    materiais: function () { return !ligado ? [] : (farta ? [mGI, mGB, mTA, mEX, mCl, mFF, mDn, mUp, mAd] : [mAO, mAB, mBorra, mClaro, mFim]).filter(Boolean); } // só os do caminho em uso
   };
 };
