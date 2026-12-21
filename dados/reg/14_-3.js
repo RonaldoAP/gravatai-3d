@@ -1,0 +1,1 @@
+(window.CENTRO_REG=window.CENTRO_REG||{})["14_-3"]={"predios":[],"vazios":[{"tipo":"vazio","pts":[[7000.0,-1082.9],[7140.0,-1082.9],[7140.0,-954.3],[7000.0,-954.3]],"piso":"asfalto"}]};

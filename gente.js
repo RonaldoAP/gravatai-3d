@@ -3,10 +3,19 @@ window.CriarGente = function (T, ren, celular) {
   'use strict';
   var D = window.ARENA_GENTE, CL = window.ARENA_CLIMA, ESC = window.ESCUDOS_IMG || {}, bin = atob(D.b), by = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i); D.b = null;
   var pecas = {}; D.p.forEach(function (p) { pecas[p.s + p.n + p.l] = p; });
+  // moradores realistas (scripts/gente_real.py): corpo MakeHuman com textura própria, mesmos 15 ossos e juntas padrão
+  var RE = window.GRV_REAL, rb = null; if (RE) { rb = RE.b; if (typeof rb === 'string') { var bn = atob(rb); rb = new Uint8Array(bn.length); for (i = 0; i < bn.length; i++) rb[i] = bn.charCodeAt(i); } RE.b = null; }
   var C = function (h) { return new T.Color(h).convertSRGBToLinear(); }, V = function (x, y, z) { return new T.Vector3(x, y, z); }, lim = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
   // ---- geometria: junta as peças de uma pessoa
+  function montarReal(id, l) {
+    var ps = RE.p.filter(function (p) { return p.a === id && p.l === l; }), nv = 0, ni = 0; ps.forEach(function (p) { nv += p.v; ni += p.i; });
+    var P = new Int16Array(nv * 3), N = new Int8Array(nv * 3), Q = new Uint8Array(nv * 2), B = new Uint8Array(nv * 4), W = new Uint8Array(nv * 4), U = new Uint16Array(nv * 2), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), v = 0, k = 0;
+    ps.forEach(function (p) { var o = p.o, i; P.set(new Int16Array(rb.buffer.slice(o, o += p.v * 6)), v * 3); N.set(new Int8Array(rb.buffer.slice(o, o += p.v * 3)), v * 3); for (i = 0; i < p.v; i++) { Q[(v + i) * 2] = rb[o + i]; Q[(v + i) * 2 + 1] = p.r; } o += p.v; B.set(rb.subarray(o, o += p.v * 4), v * 4); W.set(rb.subarray(o, o += p.v * 4), v * 4); U.set(new Uint16Array(rb.buffer.slice(o, o += p.v * 4)), v * 2); var ix = new Uint16Array(rb.buffer.slice(o, o + p.i * 2)); for (i = 0; i < p.i; i++) I[k + i] = ix[i] + v; v += p.v; k += p.i; });
+    return { position: new T.BufferAttribute(P, 3), normal: new T.BufferAttribute(N, 3, true), q: new T.BufferAttribute(Q, 2), bi: new T.BufferAttribute(B, 4), bw: new T.BufferAttribute(W, 4, true), uv: new T.BufferAttribute(U, 2, true), index: new T.BufferAttribute(I, 1) };
+  }
   function montar(sexo, nomes, l) {
+    if (typeof nomes === 'string' && nomes.slice(0, 2) === 'R:') return montarReal(nomes.slice(2), l);
     var ps = nomes.map(function (n) { var p = pecas[sexo + n + l]; if (!p) throw Error('peça ' + sexo + n); return p; }), nv = 0, ni = 0; ps.forEach(function (p) { nv += p.v; ni += p.i; });
     var P = new Int16Array(nv * 3), N = new Int8Array(nv * 3), Q = new Uint8Array(nv * 2), B = new Uint8Array(nv * 4), W = new Uint8Array(nv * 4), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), v = 0, k = 0;
     ps.forEach(function (p) { var o = p.o; P.set(new Int16Array(by.buffer.slice(o, o += p.v * 6)), v * 3); N.set(new Int8Array(by.buffer.slice(o, o += p.v * 3)), v * 3); for (var i = 0; i < p.v; i++) { Q[(v + i) * 2] = by[o + i]; Q[(v + i) * 2 + 1] = p.r; } o += p.v; B.set(by.subarray(o, o += p.v * 4), v * 4); W.set(by.subarray(o, o += p.v * 4), v * 4); var ix = new Uint16Array(by.buffer.slice(o, o + p.i * 2)); for (i = 0; i < p.i; i++) I[k + i] = ix[i] + v; v += p.v; k += p.i; });
@@ -23,15 +32,18 @@ window.CriarGente = function (T, ren, celular) {
   // ---- material
   var GL_OSSO = 'uniform mat4 ossos[15];attribute vec4 bi,bw;mat4 osso(){return ossos[int(bi.x)]*bw.x+ossos[int(bi.y)]*bw.y+ossos[int(bi.z)]*bw.z+ossos[int(bi.w)]*bw.w;}\n';
   var VS = function (inst) {
-    return CL.GLSL_G + GL_OSSO + 'attribute vec2 q;' + (inst ? 'attribute vec4 ip;attribute vec4 ir;' : '') + 'varying vec3 vB,vN,vP,vBN;varying vec2 vQ;varying float vT;void main(){vB=position*' + (1 / 8192).toFixed(10) + ';vBN=normal;vQ=vec2(q.x/255.,q.y);vT=0.;float s_=smoothstep(1.50,1.585,vB.y);vec3 h_=vB;h_.x*=mix(1.,.915,s_);h_.z=mix(h_.z,(h_.z+.006)*.955-.006,s_);h_.y-=s_*(vB.y-1.54)*.045;mat4 M=osso();vec3 p=(M*vec4(h_,1.)).xyz,n=mat3(M)*normal;' +
+    return CL.GLSL_G + GL_OSSO + 'attribute vec2 q;uniform float real;varying vec2 vU;' + (inst ? 'attribute vec4 ip;attribute vec4 ir;' : '') + 'varying vec3 vB,vN,vP,vBN;varying vec2 vQ;varying float vT;void main(){vB=position*' + (1 / 8192).toFixed(10) + ';vU=uv;vBN=normal;vQ=vec2(q.x/255.,q.y);vT=0.;float s_=smoothstep(1.50,1.585,vB.y)*(1.-real);vec3 h_=vB;h_.x*=mix(1.,.915,s_);h_.z=mix(h_.z,(h_.z+.006)*.955-.006,s_);h_.y-=s_*(vB.y-1.54)*.045;mat4 M=osso();vec3 p=(M*vec4(h_,1.)).xyz,n=mat3(M)*normal;' +
       (inst ? 'p*=ir.z;p=vec3(p.x*ir.y+p.z*ir.x,p.y,-p.x*ir.x+p.z*ir.y)+ip.xyz;n=vec3(n.x*ir.y+n.z*ir.x,n.y,-n.x*ir.x+n.z*ir.y);vT=ir.w;' : '') + 'vec4 w=modelMatrix*vec4(p,1.);vP=p;vN=mat3(modelMatrix)*n;gl_Position=projectionMatrix*viewMatrix*w;vP=w.xyz;}';
   };
-  var FS = CL.GLSL_G + 'uniform vec3 pele,cabelo,c1,c2,c3,calca,meia,meia2,sapato,sola,ace,iris;uniform vec4 tipo;uniform vec4 num;uniform vec3 OM;uniform float boca,barba,fem,neutro,luz,alto7,fora;uniform sampler2D tx,txN;uniform float nome,mov,fase,suor;varying vec3 vB,vN,vP,vBN;varying vec2 vQ;varying float vT;\n' +
+  var FS = CL.GLSL_G + 'uniform vec3 pele,cabelo,c1,c2,c3,calca,meia,meia2,sapato,sola,ace,iris;uniform vec4 tipo;uniform vec4 num;uniform vec3 OM;uniform float boca,barba,fem,neutro,luz,alto7,fora;uniform sampler2D tx,txN;uniform float nome,mov,fase,suor,real;uniform sampler2D pel;varying vec2 vU;varying vec3 vB,vN,vP,vBN;varying vec2 vQ;varying float vT;\n' +
     'float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}\n' +
     'float LP;float faixa(float x,float a,float b){float w=LP*.7+.0002;return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x));}\n' +
     'vec4 selo(vec2 u,vec2 c){if(u.x<.03||u.y<.03||u.x>.97||u.y>.97)return vec4(0.);return texture2D(tx,vec2((c.x+u.x)/11.,(c.y+u.y)/2.));}\n' +
     'void main(){vec3 B=vB,n=normalize(vN),ol=normalize(cameraPosition-vP);float lado=abs(B.x),R=vQ.y,ao=vQ.x,esp=.04,bri=14.,sss=0.,emi=0.;LP=length(fwidth(B));vec3 a=pele;float d7=length(cameraPosition-vP),fino=1.-smoothstep(5.,14.,d7);\n' +
-    'if(R<.5){sss=1.;esp=.07+.16*suor*(.4+.6*ru(B.xy*70.));bri=18.+22.*suor;a*=.96+.08*ru(B.xy*30.);if(B.y>1.5){float f=smoothstep(.02,.06,B.z);' +
+    // realistas: a cor vem da textura (acervo CC0 do MakeHuman); cabelo, sobrancelha e cílios recortados pelo alfa
+    'if(real>.5){vec4 tp=texture2D(pel,vU);if(!gl_FrontFacing)n=-n;if((R>4.5&&R<5.5)||R>6.5){if(tp.a<.5)discard;}a=pow(tp.rgb,vec3(2.2));' +
+    'if(R<.5){sss=1.;esp=.06;bri=20.;}else if(R<1.5){esp=.03;a*=.92+.10*ru(vec2(B.x*60.+B.z*40.,B.y*50.))*fino;}else if(R<4.5){esp=.14;bri=34.;}else if(R<5.5){esp=0.;vec3 h=normalize(ol+normalize(vec3(.2,1.,.25)));emi=pow(max(0.,dot(n,h)),20.)*.08;a*=1.15;}else if(R<6.5){float lo=dot(a,vec3(.3,.59,.11));a=mix(vec3(lo),a,.5+.5*smoothstep(.35,.15,lo))*1.2;esp=.45;bri=90.;ao=max(ao,.7);}else{a*=.7;ao=1.;}}\n' +
+    'else if(R<.5){sss=1.;esp=.07+.16*suor*(.4+.6*ru(B.xy*70.));bri=18.+22.*suor;a*=.96+.08*ru(B.xy*30.);if(B.y>1.5){float f=smoothstep(.02,.06,B.z);' +
     'vec2 ch=vec2((lado-.050)/.026,(B.y-1.625)/.022);a=mix(a,a*vec3(1.10,.78,.72),.50*f*exp(-dot(ch,ch)));vec2 nr=vec2(B.x/.018,(B.y-1.632)/.016);a=mix(a,a*vec3(1.08,.82,.77),.40*f*exp(-dot(nr,nr)));' +
     'vec2 or=vec2((lado-.1)/.016,(B.y-1.65)/.034);a=mix(a,a*vec3(1.06,.78,.72),.5*exp(-dot(or,or))*(1.-f));' +
     'float my=1.5905+5.*B.x*B.x,l1=length(vec2(B.x/.0270,(B.y-my)/.0125)),fr=step(.075,B.z);vec3 lb=mix(pele*vec3(.86,.55,.52),vec3(.62,.10,.10),fem*.45);a=mix(a,lb,fr*(1.-smoothstep(.80,1.02,l1))*(.65+.25*fem));' +
@@ -72,11 +84,13 @@ window.CriarGente = function (T, ren, celular) {
     'L+=sss*vec3(.10,.025,.012)*(1.-ao)*1.2+sss*vec3(.09,.02,.01)*pow(1.-abs(dot(n,ol)),2.);vec3 c=a*L;vec3 kk=mix(k1,solD,dia*(1.-neutro));float sp=pow(max(0.,dot(n,normalize(kk+ol))),bri)*esp;c+=sp*ao+emi*mix(a+.12,vec3(1.),step(5.5,R))*ao;float bo=pow(1.-max(0.,dot(n,ol)),3.5);c+=bo*.10*(a+.15)*ao*(.4+.6*max(0.,n.y+.4));' +
     'c*=luz;c=c*(1.+c*.12)/(1.+c*.32);c=pow(max(c,0.),vec3(.4545));gl_FragColor=vec4(c*1.06,1.);}';
   var id = []; for (i = 0; i < 15; i++) id.push(new T.Matrix4());
+  var branco = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true; var TXR = {};
+  function texReal(k) { if (!TXR[k]) { var t = TXR[k] = new T.TextureLoader().load('modelos/real-' + k + (celular ? '-m' : '') + '.webp'); t.anisotropy = 4; } return TXR[k]; }
   function material(r, inst) {
-    var u = { ossos: { value: r.ossos || id }, tx: { value: tx }, txN: { value: txN }, nome: { value: r.nome === undefined ? -1 : r.nome }, mov: { value: 0 }, fase: { value: 0 }, suor: { value: 0 }, fora: { value: r.fora || 0 }, neutro: { value: 0 }, luz: r.luz || { value: 1 }, alto7: { value: r.alto || 0 }, boca: { value: r.boca || 0 }, barba: { value: r.barba || 0 }, fem: { value: r.s === 'f' ? 1 : 0 }, OM: { value: V.apply(null, D.j[r.s][0]) },
+    var u = { real: { value: r.real ? 1 : 0 }, pel: { value: r.real ? texReal(r.real) : branco }, ossos: { value: r.ossos || id }, tx: { value: tx }, txN: { value: txN }, nome: { value: r.nome === undefined ? -1 : r.nome }, mov: { value: 0 }, fase: { value: 0 }, suor: { value: 0 }, fora: { value: r.fora || 0 }, neutro: { value: 0 }, luz: r.luz || { value: 1 }, alto7: { value: r.alto || 0 }, boca: { value: r.boca || 0 }, barba: { value: r.barba || 0 }, fem: { value: r.s === 'f' ? 1 : 0 }, OM: { value: V.apply(null, D.j[r.s][0]) },
       tipo: { value: new T.Vector4(r.padrao, r.manga || (r.s === 'f' ? .125 : .165), r.jeans ? 1 : 0, r.gola || 0) }, num: { value: new T.Vector4(r.num === undefined ? -1 : r.num, r.esc === undefined || !(r.esc ? ESC.fla : ESC.gre) ? -1 : r.esc, 0, 0) } };
     var K = { pele: '#d9a179', cabelo: '#17100d', c1: '#1184d6', c2: '#f4f7fa', c3: '#0b0f15', calca: '#22324e', meia: '#f4f7fa', meia2: '#0b0f15', sapato: '#f2f4f6', sola: '#e9ecef', ace: '#1184d6', iris: '#3b2212' }; for (var k in K) u[k] = { value: C(r[k] || K[k]) };
-    return new T.ShaderMaterial({ uniforms: CL.uni(u), vertexShader: VS(inst), fragmentShader: FS });
+    return new T.ShaderMaterial({ uniforms: CL.uni(u), vertexShader: VS(inst), fragmentShader: FS, side: r.real ? T.DoubleSide : T.FrontSide });
   }
 
   // ---- pose: ângulos -> 15 matrizes. Frente +z; braço e coxa negativos vão para a frente
@@ -122,5 +136,6 @@ window.CriarGente = function (T, ren, celular) {
     // torcedores: só as cores e as listras da camisa, sem escudo, número ou patrocínio
     [['h', 'curto', 1, '#0a7fd0', '#f4f7fa', '#0b0f15', '#14181f'], ['f', 'rabo', 1, '#0a7fd0', '#f4f7fa', '#0b0f15', '#22324e'], ['h', 'bone', 4, '#c8101c', '#f6f4f0', '#f6f4f0', '#f0eeea'], ['f', 'longo', 4, '#c8101c', '#f6f4f0', '#f6f4f0', '#1b1e26'], ['h', 'risca', 4, '#f2c200', '#0c7a35', '#0c7a35', '#0c5a2a'], ['f', 'chanel', 4, '#f2c200', '#0c7a35', '#0c7a35', '#22324e']].forEach(function (e, v) { var r = { s: e[0], padrao: e[2], c1: e[3], c2: e[4], c3: e[5], calca: e[6], jeans: 1, gola: 0, pele: PELE[(v * 5 + 1) % 8], cabelo: CAB[(v * 3) % 5], sapato: v % 2 ? '#f2f4f6' : '#1b1e26', sola: '#f3f3f0', ace: e[3], iris: '#3b2212', barba: e[0] === 'h' ? .5 : 0, fora: 1, p: ['cabeca', 'olho', 'sobr', 'bracos', 'camisa', 'calca', 'pes'], time: 1 }; if (e[1] === 'bone') r.p.push('bone', 'raspado'); else r.p.push(e[1]); elenco.push(r); });
   })();
+  if (RE) { elenco = RE.ids.map(function (k) { return { s: RE.sexo[k], real: k, p: 'R:' + k, padrao: 4, fora: 1, pele: '#c98c62', cabelo: '#2b1b12', c1: '#888888', c2: '#666666', c3: '#666666', calca: '#22324e', sapato: '#1b1e26', sola: '#f3f3f0', iris: '#3b2212' }; }); }
   return { montar: montar, geometria: geometria, material: material, ossos: ossos, pose: pose, elenco: elenco, J: J, MV: MV, osso: GL_OSSO };
 };
