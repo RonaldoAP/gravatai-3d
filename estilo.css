@@ -61,3 +61,4 @@ dialog{margin:auto;border:0;border-radius:14px;padding:28px;max-width:min(560px,
 #mapao .pe .bts button{flex:1 1 0;min-width:64px;height:auto;display:grid;justify-items:center;gap:5px;padding:9px 6px 8px;border-radius:14px;font:600 14px/1.1 Barlow,sans-serif}
 #mapao .pe .bts svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #mapao .pe .bts button[hidden]{display:none}
+html:not([data-aviso="1"]) #ficha p{display:none}
