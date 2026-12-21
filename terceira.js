@@ -20,6 +20,9 @@ window.CriarTerceira = function (T, GE, cena, celular, MU) {
   // postura reta, a mesma dos pedestres (pedestres.js)
   var qA = new T.Quaternion(), qB = new T.Quaternion(), eZ = new T.Vector3(0, 0, 1), eY = new T.Vector3(0, 1, 0), RET = [[0, .45, .45], [1, .75, .6], [2, .85, .8]];
   function endireita(p) { RET.forEach(function (r) { var j = r[0] * 4; qA.set(p.q[j], p.q[j + 1], p.q[j + 2], p.q[j + 3]); var x = qA.x, y = qA.y, z = qA.z, w_ = qA.w, ux = 2 * (x * y - w_ * z), uy = 1 - 2 * (x * x + z * z), fx = 2 * (x * z + w_ * y), fz = 1 - 2 * (x * x + y * y); qB.setFromAxisAngle(eZ, Math.atan2(ux, uy) * r[1]); qA.premultiply(qB); qB.setFromAxisAngle(eY, -Math.atan2(fx, fz) * r[2]); qA.premultiply(qB); p.q[j] = qA.x; p.q[j + 1] = qA.y; p.q[j + 2] = qA.z; p.q[j + 3] = qA.w; }); }
+  // parado: braços soltos ao lado do corpo, com um leve balanço de respiração (a pose captada torcia o ombro para trás)
+  var BRp = [[0, 0, 0], [0, 0, 0]], COp = [0, 0];
+  function bracosSoltos(p) { var r = Math.sin(t * 1.3) * .015; for (var k = 0; k < 2; k++) { BRp[k][0] = -.06 + r; BRp[k][1] = .09; BRp[k][2] = .2; COp[k] = -.22; } MV.bracos(p, sx, BRp, COp); }
   monta(idx);
   return {
     lista: EL.map(function (r, i) { var n = (r.s === 'f' ? 'Mulher ' : 'Homem ') + (EL.slice(0, i + 1).filter(function (q) { return q.s === r.s; }).length); return n; }),
@@ -30,7 +33,7 @@ window.CriarTerceira = function (T, GE, cena, celular, MU) {
       g.visible = !!vis; if (!vis) return;
       mix += ((vel > .25 ? 1 : 0) - mix) * Math.min(1, dt * 7); t += dt;
       var v = Math.max(.9, vel); fase += v * dt / MV.passada(v); MV.locomove(pA, fase, v); endireita(pA); balanca(pA);
-      MV.pega(pT, 'parado1', t, true); MV.junta(pP, MV.P.neutro, pT, .5, MV.BRACOS); pP.x = pP.z = 0;
+      MV.pega(pT, 'parado1', t, true); MV.junta(pP, MV.P.neutro, pT, .5, MV.BRACOS); pP.x = pP.z = 0; endireita(pP); bracosSoltos(pP);
       MV.junta(pF, pP, pA, mix); MV.aplica(M, sx, pF);
       ip.setXYZW(0, x, y + .03, z, 0); ir.setXYZW(0, Math.sin(ya), Math.cos(ya), 1, 0); ip.needsUpdate = ir.needsUpdate = true;
     }

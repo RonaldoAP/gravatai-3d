@@ -128,3 +128,7 @@ html:not([data-aviso="1"]) #ficha p{display:none}
 #mapao .mtopo{padding-top:calc(10px + env(safe-area-inset-top))}
 #mapao .fx{top:calc(10px + env(safe-area-inset-top))!important}
 #mapao .pe{padding-bottom:calc(11px + env(safe-area-inset-bottom))}
+
+/* logo Gravataí RolePlay: emblema quase quadrado */
+.marca img{width:64px!important}@media (max-width:700px){.marca img{width:54px!important}}
+#carga img{width:min(70vw,340px,52vh)!important}
