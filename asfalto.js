@@ -12,7 +12,7 @@ window.CriarAsfalto = function (T, leve, aniso, so) {
     return tex(o, n);
   }
   function gasto() {
-    var n = leve ? 512 : 1024, C = 18, o = new Uint8Array(n * n * 4), px = 24 / n, rem = []; for (var i = 0; i < 9; i++) rem.push([h(i, 1, 7) * 24, h(i, 2, 7) * 24, .5 + h(i, 3, 7) * 1.9, .35 + h(i, 4, 7) * .75]);
+    var n = leve ? 512 : 1024, C = 18, o = new Uint8Array(n * n * 4), px = 24 / n, rem = []; for (var i = 0; i < 0; i++) rem.push([h(i, 1, 7) * 24, h(i, 2, 7) * 24, .5 + h(i, 3, 7) * 1.9, .35 + h(i, 4, 7) * .75]);
     for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
       var X = x * px, Y = y * px, wx = (ru(X * 2, Y * 2, 48, 11) - .5) * .42 + (ru(X * 6, Y * 6, 144, 12) - .5) * .12, wy = (ru(X * 2, Y * 2, 48, 13) - .5) * .42 + (ru(X * 6, Y * 6, 144, 14) - .5) * .12, u = (X + wx) / 24 * C, v = (Y + wy) / 24 * C, I = Math.floor(u), J = Math.floor(v), d1 = 9, d2 = 9;
       for (var b = -1; b < 2; b++) for (var a = -1; a < 2; a++) { var p = mod(I + a, C), q = mod(J + b, C), dx = I + a + h(p, q, 21) - u, dy = J + b + h(p, q, 22) - v, d = Math.sqrt(dx * dx + dy * dy); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }

@@ -1,0 +1,35 @@
+/* Terceira pessoa a pé: um dos moradores realistas (gente.js / GRV_REAL) anda e corre com os movimentos captados; a câmera fica atrás do ombro (app.js). */
+window.CriarTerceira = function (T, GE, cena, celular, MU) {
+  'use strict';
+  var MV = GE.MV, EL = GE.elenco.filter(function (r) { return r.real; }); if (!EL.length) EL = GE.elenco.slice(0, 12); if (!MV || !EL.length) return null;
+  var CL = window.CLIMA, g = new T.Group(), m = null, M = GE.ossos(), ip, ir, sx = 'h', pA = MV.nova(), pP = MV.nova(), pF = MV.nova(), pT = MV.nova(), fase = 0, t = 0, mix = 0, luz = { value: 1 }, sombra = null;
+  cena.add(g); g.visible = false;
+  CL.ouvir(function (n) { luz.value = n === 'noite' ? .62 : n === 'tarde' ? .92 : 1; });
+  var idx = Math.max(0, Math.min(EL.length - 1, parseInt(localStorage.getItem('grv_avatar') || '0', 10) || 0));
+  function monta(i) {
+    if (m) { g.remove(m); m.geometry.dispose(); m.material.dispose(); }
+    var r = EL[i], ge = GE.geometria(GE.montar(r.s, r.p, celular ? 1 : 0), true); sx = r.s;
+    ip = new T.InstancedBufferAttribute(new Float32Array(4), 4); ir = new T.InstancedBufferAttribute(new Float32Array(4), 4); ip.setUsage(T.DynamicDrawUsage); ir.setUsage(T.DynamicDrawUsage);
+    ge.setAttribute('ip', ip); ge.setAttribute('ir', ir); ge.instanceCount = 1;
+    m = new T.Mesh(ge, GE.material(Object.assign({}, r, { ossos: M, luz: luz }), true)); m.frustumCulled = false; g.add(m);
+    if (!sombra) sombra = MU.lancador(g, '', null, null, true, new T.ShaderMaterial({ uniforms: m.material.uniforms, vertexShader: m.material.vertexShader, defines: m.material.defines, fragmentShader: 'void main(){gl_FragColor=vec4(1.);}', side: T.DoubleSide }));
+    else sombra.uniforms = m.material.uniforms;
+  }
+  var BR = [[0, 0, 0], [0, 0, 0]], CO = [0, 0], sb;
+  function balanca(p) { var s_ = Math.max(-1, Math.min(1, MV.passo(p) / .62)); sb = sb === undefined ? s_ : sb + (s_ - sb) * .5; [-sb, sb].forEach(function (f, k) { BR[k][0] = f > 0 ? -.40 * f - .04 : -.24 * f - .04; BR[k][1] = .085; BR[k][2] = .18; CO[k] = -.24 - .30 * Math.max(0, f); }); MV.bracos(p, sx, BR, CO); }
+  monta(idx);
+  return {
+    lista: EL.map(function (r, i) { var n = (r.s === 'f' ? 'Mulher ' : 'Homem ') + (EL.slice(0, i + 1).filter(function (q) { return q.s === r.s; }).length); return n; }),
+    escolhido: function () { return idx; },
+    escolhe: function (i) { idx = Math.max(0, Math.min(EL.length - 1, i)); localStorage.setItem('grv_avatar', idx); monta(idx); },
+    // x, y (chão), z, ya (para onde o corpo olha), vel (m/s), vis
+    quadro: function (dt, x, y, z, ya, vel, vis) {
+      g.visible = !!vis; if (!vis) return;
+      mix += ((vel > .25 ? 1 : 0) - mix) * Math.min(1, dt * 7); t += dt;
+      var v = Math.max(.9, vel); fase += v * dt / MV.passada(v); MV.locomove(pA, fase, v); balanca(pA);
+      MV.pega(pT, 'parado1', t, true); MV.junta(pP, MV.P.neutro, pT, .5, MV.BRACOS); pP.x = pP.z = 0;
+      MV.junta(pF, pP, pA, mix); MV.aplica(M, sx, pF);
+      ip.setXYZW(0, x, y + .03, z, 0); ir.setXYZW(0, Math.sin(ya), Math.cos(ya), 1, 0); ip.needsUpdate = ir.needsUpdate = true;
+    }
+  };
+};

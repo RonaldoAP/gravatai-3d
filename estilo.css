@@ -85,3 +85,40 @@ html:not([data-aviso="1"]) #ficha p{display:none}
  #destino{left:12px;top:calc(160px + var(--st));bottom:auto}
  #ficha,[data-modo=passeio] #ficha,[data-modo=dirigir] #ficha{left:16px;top:calc(196px + var(--st))}
 }
+/* terceira pessoa a pé: trocar vista e correr */
+#b-vista,#b-corre{display:none}
+[data-modo=passeio] #b-vista{display:flex;position:fixed;z-index:5;right:20px;top:calc(78px + var(--st));align-items:center;gap:6px;height:42px;padding:0 12px 0 9px;border-radius:99px;background:var(--mata);color:#fff;box-shadow:0 3px 14px #0004;font:700 15px/1 var(--cond)}
+#b-vista svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (pointer:coarse){[data-modo=passeio] #b-corre{display:grid;place-items:center;position:fixed;z-index:5;right:calc(156px + env(safe-area-inset-right));bottom:calc(120px + var(--sa));width:64px;height:64px;border-radius:50%;background:#e07a3c;color:#fff;box-shadow:0 4px 16px #0006;touch-action:none;user-select:none;-webkit-user-select:none}}
+#b-corre svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#b-corre.on{background:#c4602a;transform:scale(.94)}
+@media (max-width:700px){[data-modo=passeio] #b-vista{right:14px;top:calc(66px + var(--st))}}
+
+/* mapa grande: busca, categorias e legenda */
+#mapao .mtopo{display:flex;gap:8px;align-items:center;padding:10px 64px 0 12px;flex:none;position:relative;z-index:4}
+#mapao .bq{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+#mapao .bq>svg{position:absolute;left:12px;width:20px;height:20px;fill:none;stroke:#14201b;stroke-width:2;stroke-linecap:round;pointer-events:none}
+#mapao .bq input{width:100%;height:44px;border-radius:99px;border:1.5px solid #14201b40;background:#fff;color:#14201b;padding:0 14px 0 40px;font:500 16px Barlow,sans-serif}
+#mapao .bq input:focus{outline:2px solid var(--brasa);outline-offset:1px}
+#mapa-res{position:absolute;left:0;right:0;top:50px;max-height:min(360px,52dvh);overflow:auto;background:#fff;border-radius:14px;box-shadow:0 10px 30px #0006;padding:4px}
+#mapa-res button{display:flex;width:100%;justify-content:space-between;gap:10px;align-items:baseline;text-align:left;padding:10px 12px;border-radius:10px;color:#14201b;font:600 15px/1.2 Barlow,sans-serif;background:none}
+#mapa-res button:hover,#mapa-res button:focus{background:#f0ebe0}
+#mapa-res button span{font-weight:500;font-size:13px;color:#5a645f;white-space:nowrap}
+#mapa-res p{margin:10px 12px;color:#5a645f}
+#mapa-leg{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:99px;background:#f7f3e8;color:#14201b;border:1.5px solid #14201b33;font:600 15px var(--cond)}
+#mapa-leg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#mapa-leg svg circle{fill:currentColor;stroke:none}
+#mapa-leg[aria-pressed=true]{background:var(--brasa);border-color:var(--brasa);color:#1d0d07}
+#mapao .pts button[data-cat] svg{background:var(--cc);color:#fff;border-radius:50%;padding:3px;width:24px;height:24px;stroke-width:2.4}
+#mapao .pts button[data-cat][aria-pressed=false]{opacity:.5;background:#e9e4d8}
+#mapao .pts button[data-cat][aria-pressed=false] svg{background:#8a8f88}
+#mapao .pts button[data-cat][aria-pressed=true]{background:#fff;border-color:var(--cc);color:#14201b}
+#mapao .zo{top:118px!important}
+#mapa-legenda{position:absolute;left:12px;top:118px;z-index:3;width:220px;max-height:calc(100% - 250px);overflow:auto;background:#fffffff2;color:#14201b;border-radius:14px;box-shadow:0 8px 26px #0005;padding:10px 14px 12px}
+#mapa-legenda[hidden]{display:none}
+#mapa-legenda h3{margin:8px 0 4px;font:700 14px var(--cond);text-transform:uppercase;letter-spacing:.04em;color:#5a645f}
+#mapa-legenda p{margin:3px 0;display:flex;align-items:center;gap:9px;font:500 14px Barlow,sans-serif}
+#mapa-legenda i{flex:none;width:18px;height:12px;border-radius:3px;border:1px solid #0003}
+#mapa-legenda i.l{height:6px;border-radius:3px;border-color:#3b3f42}
+#mapa-legenda i.c{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+#mapa-legenda small{display:block;margin-top:8px;color:#5a645f;font-size:12px;line-height:1.3}
+@media (max-width:700px){#mapa-leg span{display:none}#mapa-leg{padding:0 12px}#mapa-legenda{top:118px;width:200px}}
