@@ -170,3 +170,5 @@ html:not([data-aviso="1"]) #ficha p{display:none}
 }
 #carga .barra i{background:#9be22d}
 @media (max-width:700px){#ajustes .fx{background:#0b1813;box-shadow:-14px 0 14px #10231d}}
+
+#carga small a{color:#fff;font-weight:600;text-decoration:none;border-bottom:1px solid #9be22d}#carga small a:hover{color:#9be22d}
