@@ -62,3 +62,26 @@ dialog{margin:auto;border:0;border-radius:14px;padding:28px;max-width:min(560px,
 #mapao .pe .bts svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #mapao .pe .bts button[hidden]{display:none}
 html:not([data-aviso="1"]) #ficha p{display:none}
+
+/* pedais e direção (celular, dirigindo) */
+#pedais,#volante{display:none}
+@media (pointer:coarse){[data-modo=dirigir] #andar{display:none!important}[data-modo=dirigir] #pedais,[data-modo=dirigir] #volante{display:flex}}
+#pedais{position:fixed;z-index:5;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + var(--sa));gap:12px;align-items:flex-end;touch-action:none;user-select:none;-webkit-user-select:none}
+#pedais>div{background:#0e1512b3;border:1.5px solid #ffffff38;box-shadow:0 6px 18px #0006;display:grid;place-items:center;border-radius:16px;transition:transform .08s}
+#pedais>div.on{transform:scale(.94);background:#0e1512e0}
+#p-freio{width:92px;height:76px}#pedais #p-freio svg{width:62px;height:46px}
+#p-acel{width:70px;height:104px}#pedais #p-acel svg{width:38px;height:76px}
+#volante{position:fixed;z-index:5;left:calc(16px + env(safe-area-inset-left));bottom:calc(18px + var(--sa));gap:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+#volante>div{width:72px;height:72px;border-radius:50%;background:#0e1512b3;border:1.5px solid #ffffff38;display:grid;place-items:center;box-shadow:0 6px 18px #0006}
+#volante>div.on{background:#0e1512e0;transform:scale(.94)}
+#volante svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (pointer:coarse){[data-modo=dirigir] #sair{bottom:auto;top:calc(64px + var(--st))}}
+/* celular: mapa em cima à esquerda, local ao lado */
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){
+ #radar,[data-modo=vista] #radar{left:12px;top:calc(12px + var(--st));bottom:auto;width:104px;height:104px;border-width:4px}
+ .marca{left:126px;top:calc(40px + var(--st))}.marca>button{display:none}
+ #onde{max-width:calc(100vw - 126px - 116px)}
+ #placa b{left:64px;top:calc(124px + var(--st));bottom:auto;font-size:15px;padding:5px 11px}
+ #destino{left:12px;top:calc(160px + var(--st));bottom:auto}
+ #ficha,[data-modo=passeio] #ficha,[data-modo=dirigir] #ficha{left:16px;top:calc(196px + var(--st))}
+}
