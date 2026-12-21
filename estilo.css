@@ -54,3 +54,10 @@ dialog{margin:auto;border:0;border-radius:14px;padding:28px;max-width:min(560px,
 [data-modo=passeio] #ficha,[data-modo=dirigir] #ficha{left:24px}
 @media (max-width:700px){#radar,[data-modo=vista] #radar{left:14px;top:auto;bottom:calc(16px + var(--sa));width:122px;height:122px;border-width:4px}#placa b{left:75px;bottom:calc(148px + var(--sa));font-size:16px;padding:6px 12px}#destino{left:14px;top:auto;bottom:calc(186px + var(--sa));max-width:210px}#sair{right:14px;bottom:calc(16px + var(--sa))}[data-modo=passeio] #ficha,[data-modo=dirigir] #ficha{left:16px}}
 @media (max-height:500px) and (min-width:701px){#radar,[data-modo=vista] #radar{left:14px;top:auto;bottom:14px;width:112px;height:112px}#placa b{left:70px;bottom:136px;font-size:16px;padding:6px 12px}#destino{left:14px;top:auto;bottom:174px}#sair{right:14px;bottom:auto;top:76px}[data-modo=passeio] #ficha,[data-modo=dirigir] #ficha{left:14px;top:70px}}
+
+/* botões do mapa: ícone em cima do nome */
+#mapao .pe p{flex:1 1 100%}
+#mapao .pe .bts{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+#mapao .pe .bts button{flex:1 1 0;min-width:64px;height:auto;display:grid;justify-items:center;gap:5px;padding:9px 6px 8px;border-radius:14px;font:600 14px/1.1 Barlow,sans-serif}
+#mapao .pe .bts svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mapao .pe .bts button[hidden]{display:none}
