@@ -40,3 +40,17 @@ dialog{margin:auto;border:0;border-radius:14px;padding:28px;max-width:min(560px,
 #mapao .pts{display:flex;gap:6px;overflow-x:auto;padding:10px 64px 8px 12px;scrollbar-width:none;flex:none}#mapao .pts::-webkit-scrollbar{display:none}#mapao .pts button{flex:none;display:flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 8px;border-radius:99px;background:#f7f3e8;color:#14201b;border:1.5px solid #14201b33;font:600 15px/1 var(--cond);white-space:nowrap}#mapao .pts button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mapao .pts button svg circle{fill:currentColor}#mapao .pts button[aria-pressed=true]{background:var(--brasa);border-color:var(--brasa);color:#1d0d07}#mapao .fx{position:absolute;right:10px;top:8px;margin:0;float:none}#mapao .zo{top:62px}
 @media (max-width:700px){[data-modo=vista] #radar{top:auto;bottom:calc(78px + env(safe-area-inset-bottom));left:14px;width:112px;height:112px}}
 @media (max-height:500px) and (min-width:701px){[data-modo=vista] #radar{top:auto;bottom:72px}}
+
+/* mapa embaixo à esquerda, local em cima à esquerda, velocidade logo acima do mapa; o menu de lugares saiu (agora é pelo mapa) */
+#b-lugares,#lugares{display:none!important}
+[data-modo=passeio] .marca,[data-modo=dirigir] .marca{display:flex}
+[data-modo=passeio] #placa,[data-modo=dirigir] #placa{display:contents}
+#placa span{display:none}
+#placa b{position:fixed;z-index:4;left:122px;bottom:calc(232px + var(--sa));transform:translateX(-50%);min-width:0;background:#10231de0;color:#fff;border-radius:99px;padding:7px 15px;font:700 19px/1 var(--cond);box-shadow:0 3px 14px #0005;white-space:nowrap}
+#sair{position:fixed;z-index:5;right:20px;bottom:calc(20px + var(--sa));margin:0;padding:12px 17px;border-radius:99px;background:var(--mata);color:#fff;box-shadow:0 3px 14px #0005}
+#sair:hover{background:var(--mata2)}
+#radar,[data-modo=vista] #radar{left:24px;top:auto;bottom:calc(24px + var(--sa))}
+#destino{left:24px;top:auto;bottom:calc(276px + var(--sa))}
+[data-modo=passeio] #ficha,[data-modo=dirigir] #ficha{left:24px}
+@media (max-width:700px){#radar,[data-modo=vista] #radar{left:14px;top:auto;bottom:calc(16px + var(--sa));width:122px;height:122px;border-width:4px}#placa b{left:75px;bottom:calc(148px + var(--sa));font-size:16px;padding:6px 12px}#destino{left:14px;top:auto;bottom:calc(186px + var(--sa));max-width:210px}#sair{right:14px;bottom:calc(16px + var(--sa))}[data-modo=passeio] #ficha,[data-modo=dirigir] #ficha{left:16px}}
+@media (max-height:500px) and (min-width:701px){#radar,[data-modo=vista] #radar{left:14px;top:auto;bottom:14px;width:112px;height:112px}#placa b{left:70px;bottom:136px;font-size:16px;padding:6px 12px}#destino{left:14px;top:auto;bottom:174px}#sair{right:14px;bottom:auto;top:76px}[data-modo=passeio] #ficha,[data-modo=dirigir] #ficha{left:14px;top:70px}}
