@@ -10,9 +10,10 @@ window.CriarCentro = function (T, MU, PD, cena, celular) {
   var BL = 56, blocos = {}, B = null;
   function bloco(x, z) { var k = Math.floor(x / BL) + ',' + Math.floor(z / BL); return blocos[k] = blocos[k] || { p: [], q: [], a: [], b: [], i: [] }; }
   // quatro cantos no espaço, q = medida em metros (u, v, largura, altura do vão), a = cor + material, b = segunda cor + número solto
-  function quad(v, q, a, m, b, n) { var o = B.p.length / 3; for (var i = 0; i < 4; i++) { B.p.push(v[i][0], v[i][1], v[i][2]); B.q.push(q[i][0], q[i][1], q[i][2], q[i][3]); B.a.push(a[0], a[1], a[2], m / 32); B.b.push(b ? b[0] : 0, b ? b[1] : 0, b ? b[2] : 0, n || 0); } B.i.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+  function quad(v, q, a, m, b, n) { if (m === 16 && n) { var il_ = Math.round(n * 255); if (il_ > 255) { b = [Math.pow(Math.floor(il_ / 256) / 255, 2), 0, 0]; n = (il_ % 256) / 255; } } var o = B.p.length / 3; for (var i = 0; i < 4; i++) { B.p.push(v[i][0], v[i][1], v[i][2]); B.q.push(q[i][0], q[i][1], q[i][2], q[i][3]); B.a.push(a[0], a[1], a[2], m / 32); B.b.push(b ? b[0] : 0, b ? b[1] : 0, b ? b[2] : 0, n || 0); } B.i.push(o, o + 1, o + 2, o, o + 2, o + 3); }
   // ---- letreiros: uma folha só, com o ramo escrito
-  var LW = celular ? 256 : 512, LH = celular ? 32 : 64, COL = 4, LIN = 64, cv = document.createElement('canvas'), cc = null, placas = {}, nP = 0; cv.width = LW * COL; cv.height = LH * LIN; cc = cv.getContext('2d');
+  var LW = celular ? 256 : 512, LH = celular ? 32 : 64, COL = 4, LIN = 128, cv = document.createElement('canvas'), cc = null, placas = {}, nP = 0; cv.width = LW * COL; cv.height = LH * LIN; cc = cv.getContext('2d');
+  window.__LET = function () { return nP; };
   function letreiro(l, w, h) { var t = String(l.txt || '').slice(0, 32), fu = l.cor || '#333333', le = l.corl || '#ffffff', ra = Math.max(1, Math.min(14, Math.round(w / h))), k = t + fu + le + ra; if (placas[k] !== undefined) return placas[k]; if (nP >= COL * LIN) return -1; var i = placas[k] = nP++, x = i % COL * LW, y = Math.floor(i / COL) * LH; cc.save(); cc.beginPath(); cc.rect(x, y, LW, LH); cc.clip(); cc.fillStyle = fu; cc.fillRect(x, y, LW, LH); cc.fillStyle = le; cc.textAlign = 'center'; cc.textBaseline = 'middle'; cc.translate(x + LW / 2, y + LH * .54); cc.scale(LW / (LH * ra), 1); var ta = LH * .62; cc.font = '700 ' + ta + 'px "Barlow Condensed", Barlow, Arial Narrow, sans-serif'; var m = cc.measureText(t).width, mx = LH * ra * .9; if (m > mx) { ta *= mx / m; cc.font = '700 ' + ta + 'px "Barlow Condensed", Barlow, Arial Narrow, sans-serif'; } cc.fillText(t, 0, 0); cc.restore(); return i; }
 
   // ---- uma parede: origem na ponta esquerda de quem olha da rua
@@ -156,7 +157,7 @@ window.CriarCentro = function (T, MU, PD, cena, celular) {
     'if(m==17){vec2 b=q/vec2(1.25,1.5),e=abs(fract(b)-.5)*vec2(1.25,1.5),id2=floor(b);float ju=max(1.-smoothstep(.022,.022+f.x,.625-e.x),1.-smoothstep(.022,.022+f.y,.75-e.y));float k=h1(id2);vec3 nv=normalize(n+vec3(k-.5,fract(k*7.)-.5,fract(k*13.)-.5)*.022);float F=pow(1.-max(0.,dot(nv,V)),4.);vec3 rf=espelho(reflect(-V,nv),vW,0.);float esc_=mix(.42,1.,clamp(dot(r2,vec3(8.)),0.,1.));vec3 o=r2*(.5+.5*k)*luz(n,.9,s)+rf*(.20+.7*F)*esc_;o+=vec3(1.,.72,.42)*.5*step(.66,fract(k*31.))*acesa*(1.-dia*.55);o=mix(o,c*luz(n,1.,s)+rf*.04,ju*(1.-smoothstep(.25,.9,f.x)));gl_FragColor=fim(nevoa(o,vW));return;}' +
     'if(m==19){vec2 e=abs(fract(q/vec2(1.04,1.9))-.5)*vec2(1.04,1.9);float ju=max(1.-smoothstep(.03,.03+f.x,.52-e.x),1.-smoothstep(.03,.03+f.y,.95-e.y));vec3 o=mix((ambC*1.5+solC*.42)*vec3(.50,.54,.55),vec3(.30)*(ambC+solC*.1),ju*.6);gl_FragColor=fim(nevoa(o,vW));return;}if(m==20){gl_FragColor=fim(nevoa(c*(.35*(ambC+solC*.15)+vec3(1.,.82,.58)*(.25+acesa*3.2)),vW));return;}' +
     'if(m==18){c=texture2D(mu,vec2(q.x,1.-q.y)).rgb;c=c*c*(.6+.4*c)*.80;em+=c*acesa*(1.-dia*.7)*.55;q=vec2(9.);}' +
-    'if(m==16&&!gl_FrontFacing){c=c*.55;m=13;}\nif(m==16){float i=floor(vB.a*255.+.5);vec2 u=(vec2(mod(i,' + COL + '.),floor(i/' + COL + '.))+vec2(.003+.994*q.x/w.x,.98-.96*q.y/w.y))/vec2(' + COL + '.,' + LIN + '.);c=texture2D(tl,u).rgb;c=c*c*(.6+.4*c)*.85;em+=c*acesa*(1.-dia*.75)*1.2;}' +
+    'if(m==16&&!gl_FrontFacing){c=c*.55;m=13;}\nif(m==16){float i=floor(vB.a*255.+.5)+256.*floor(vB.r*255.+.5);vec2 u=(vec2(mod(i,' + COL + '.),floor(i/' + COL + '.))+vec2(.003+.994*q.x/w.x,.98-.96*q.y/w.y))/vec2(' + COL + '.,' + LIN + '.);c=texture2D(tl,u).rgb;c=c*c*(.6+.4*c)*.85;em+=c*acesa*(1.-dia*.75)*1.2;}' +
     '\n#ifndef LEVE\nif(d<90.)n=normalize(mix(n,relevo(n,vW,al_),1.-smoothstep(35.,90.,d)));\n#endif\n' +
     'float pe=smoothstep(0.,1.2,q.y+nA*.3);if(m<9&&m!=5&&w.y<.02)c*=.80+.20*pe;vec3 o=c*luz(n,.97,s)+em;if(esp>0.){vec3 R=reflect(-V,n);float F=pow(1.-max(0.,dot(n,V)),5.);o+=espelho(R,vW,2.)*esp*(.035+.45*F)+solC*s*pow(max(0.,dot(R,solD)),60.)*esp*.35;}' +
     'o+=c*vec3(1.,.60,.28)*acesa*(1.-dia*.8)*.42*exp(-max(q.y,0.)/4.5);gl_FragColor=fim(nevoa(o,vW));}';
@@ -203,7 +204,7 @@ window.CriarCentro = function (T, MU, PD, cena, celular) {
     (D.predios || []).forEach(function (q) { try { predio(q); } catch (e) { console.warn('centro', q.id, e); } }); (D.vazios || []).forEach(muro);
     (D.vazios || []).forEach(function (v) { if (v.piso !== 'salao') piso(v); marcaPisado(v); }); var Qa = Q; Q = { p: [], u: [], k: [], i: [] }; (D.vazios || []).forEach(function (v) { if (v.piso === 'salao') piso(v); }); var Qb = Q; Q = Q0;
     var tg = new T.Group(); tg.userData.espelha = 1; fazBlocos(tg); g.add(tg); MU.lancador(tg, 'void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}');
-    var ch = new T.Group(); g.add(ch); chaoMalha(Qa, -30, ch); chaoMalha(Qb, -20, ch); RS[k] = { g: tg, c: ch }; novo = true;
+    var ch = new T.Group(); g.add(ch); chaoMalha(Qa, -30, ch); chaoMalha(Qb, -20, ch); RS[k] = { g: tg, c: ch }; tx.needsUpdate = true; novo = true;
   }
   function regiao(x, z, R) {
     if (!RG) return; var TM = RG.tam, k, p, d;
