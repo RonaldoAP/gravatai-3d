@@ -32,7 +32,7 @@ window.CriarVerde = function (T, MU, cena, celular, evita, fixas, ren) {
   function linha(bx, bz, j, l) { var x0 = m.x0 + bx * BL, z0 = m.z0 + bz * BL, n = NL; for (var i = 0; i < n; i++) { var a = bx * n + i, b = bz * n + j, x = x0 + (i + h(a, b, 1)) * PS, z = z0 + (j + h(a, b, 2)) * PS, c = MU.solo(x, z); if (h(a, b, 3) > PROB[c] || evita(x, z)) continue; var s = h(a, b, 4), e = c === 1 ? 3.6 + s * 2.6 : 2.2 + s * 1.9; l.push([x, alt(x, z), z, e, h(a, b, 5), c === 1 ? .9 + .5 * h(a, b, 6) : .85 + .25 * h(a, b, 6), c === 1 ? 0 : 1, h(a, b, 7), qual(c, h(a, b, 8), x, z)]); } }
   function sorteia(bx, bz) { var l = []; for (var j = 0; j < NL; j++) linha(bx, bz, j, l); return fecha(bx, bz, l); }
   function fecha(bx, bz, l) {
-    var F = filas()[bx + ',' + bz] || []; for (var q = 0; q < F.length; q += 4) { var x_ = F[q], z_ = F[q + 1]; if (MU.agua && MU.agua(x_, z_) || !calcadaLivre(x_, z_)) continue; var s_ = F[q + 3]; l.push([x_, alt(x_, z_), z_, 2.1 + s_ * 1.1, s_ * 7.7 % 1, .9 + .25 * (s_ * 13.1 % 1), 1, s_ * 3.3 % 1, F[q + 2]]); }
+    var F = filas()[bx + ',' + bz] || []; for (var q = 0; q < F.length; q += 4) { var x_ = F[q], z_ = F[q + 1]; if (MU.agua && MU.agua(x_, z_) || !calcadaLivre(x_, z_)) continue; var s_ = F[q + 3], t_ = [x_, alt(x_, z_), z_, 2.1 + s_ * 1.1, s_ * 7.7 % 1, .9 + .25 * (s_ * 13.1 % 1), 1, s_ * 3.3 % 1, F[q + 2]]; t_.r = 1; l.push(t_); }
     l.sort(function (a, b) { return a[7] - b[7]; }); return l;
   }
   var up = { value: new T.Vector3(1e9, 0, 0) }, COR = CL.GLSL + 'uniform sampler2D fo;varying vec3 vW,vN;varying vec4 vS;varying vec2 vU,vK;' +
@@ -52,14 +52,30 @@ window.CriarVerde = function (T, MU, cena, celular, evita, fixas, ren) {
   MU.lancador(gN, VP, { fo: { value: AR.folha } }, 'uniform sampler2D fo;varying vec2 vU,vK;void main(){if(vK.x<.75&&texture2D(fo,vU).a<.42)discard;gl_FragColor=vec4(1.);}');
   function montaPerto() { gp.concat(gm).forEach(function (q) { q.dispose(); }); while (gN.children.length) gN.remove(gN.children[0]); gp = AR.perto.map(function (ge) { return inst(ge, NM_); }); gm = AR.meio.map(function (ge) { return inst(ge, NM_); }); gp.concat(gm).forEach(function (q) { var o = new T.Mesh(q, M1); o.frustumCulled = false; gN.add(o); }); }
   montaPerto(); AR.pronto(function () { montaPerto(); ult[0] = 1e9; up.value.z = 0; });
-  var RAIO = celular ? 4600 : 6500, fixa = {}; fixas.forEach(function (t) { var k = Math.floor((t[0] - m.x0) / BL) + ',' + Math.floor((t[2] - m.z0) / BL); (fixa[k] = fixa[k] || []).push(t); });
+  var RAIO = celular ? 4600 : 6500, fixa = {}; fixas.forEach(function (t) { t.f = 1; var k = Math.floor((t[0] - m.x0) / BL) + ',' + Math.floor((t[2] - m.z0) / BL); (fixa[k] = fixa[k] || []).push(t); });
   // bloco longe novo: sorteado em fatias de poucos ms por quadro (eram 40 a 60 ms de uma vez, um engasgo por bloco enquanto a cidade aparecia)
   var tarefa = null, ultD = 1e9, FATIA = celular ? 3 : 4;
   function avanca(ate) { var J = tarefa; while (J.j < NL) { linha(J.a, J.b, J.j++, J.l); if (performance.now() > ate) break; } if (J.j < NL) return null; tarefa = null; ultD = J.d; return bloco(J.a, J.b, fecha(J.a, J.b, J.l)); }
   function bloco(a, b, pronta) { var k = a + ',' + b, q = blocos[k]; if (q) return q; if (tarefa && tarefa.a === a && tarefa.b === b) tarefa = null; (fixa[k] || []).forEach(function (t) { if (t[8] === undefined) t[8] = escolhe(h(t[0], t[2], 21), PRACA); }); var l = (fixa[k] || []).concat(pronta || sorteia(a, b)), y0 = 1e9, y1 = -1e9; l.forEach(function (t) { y0 = Math.min(y0, t[1]); y1 = Math.max(y1, t[1]); }); q = blocos[k] = { l: l, x: m.x0 + (a + .5) * BL, z: m.z0 + (b + .5) * BL, m: [] }; if (!l.length) return q; var gA = inst(gQ, l.length); poe(gA, l); var gB = new T.InstancedBufferGeometry(); Object.keys(gA.attributes).forEach(function (n) { gB.setAttribute(n, gA.attributes[n]); }); gB.setIndex(gQ.index); gB.instanceCount = Math.ceil(l.length * .62);
     [gA, gB].forEach(function (ge) { ge.boundingSphere = new T.Sphere(new T.Vector3(q.x, (y0 + y1) / 2 + 5, q.z), 740 + (y1 - y0) / 2); var o = new T.Mesh(ge, M2); o.matrixAutoUpdate = false; o.visible = false; gl.add(o); q.m.push(o); }); return q; }
+  // fichas que chegam depois (dados/reg, quando a câmera se aproxima): as árvores já sorteadas ali são conferidas de novo contra os prédios novos.
+  // Só as que caem dentro saem; o bloco é refeito só se perdeu alguma. Folga igual à do sorteio: 1,5 m (mata e quintal), 0,6 m (rua); as fixas (praças, marcos, fichas) só se o tronco cair dentro.
+  var ouvindo = false, limpou = false;
+  function ouve() { if (ouvindo) return; var A = window.__APP && window.__APP.m && window.__APP.m(); if (A && A.CE && A.CE.ouve) { A.CE.ouve(tira); ouvindo = true; } }
+  function tira(k_, cx) {
+    var A = window.__APP.m(), CE = A.CE, M = 1.6; if (!CE || !CE.dentro) return;
+    function sai(t) { var x = t[0], z = t[2]; if (x < cx[0] - M || x > cx[2] + M || z < cx[1] - M || z > cx[3] + M) return false; return CE.dentro(x, z, t.f ? 0 : t.r ? .6 : 1.5); }
+    if (tarefa) tarefa.l = tarefa.l.filter(function (t) { return !sai(t); });
+    for (var b = Math.floor((cx[1] - M - m.z0) / BL); b <= Math.floor((cx[3] + M - m.z0) / BL); b++) for (var a = Math.floor((cx[0] - M - m.x0) / BL); a <= Math.floor((cx[2] + M - m.x0) / BL); a++) {
+      var k = a + ',' + b, q = blocos[k]; if (fixa[k]) fixa[k] = fixa[k].filter(function (t) { return !sai(t); });
+      if (!q) continue; var l = q.l.filter(function (t) { return !sai(t); }); if (l.length === q.l.length) continue;
+      q.m.forEach(function (o) { gl.remove(o); o.geometry.dispose(); }); delete blocos[k]; bloco(a, b, l.filter(function (t) { return !t.f; })); limpou = true; }
+    if (limpou) ult[0] = 1e9;
+  }
+  ouve();
   return {
     quadro: function (cam, alvo, todos) {
+      ouve(); if (limpou) { limpou = false; var refez = true; }
       var c = cam.position, i0 = Math.floor((c.x - RAIO - m.x0) / BL), i1 = Math.floor((c.x + RAIO - m.x0) / BL), j0 = Math.floor((c.z - RAIO - m.z0) / BL), j1 = Math.floor((c.z + RAIO - m.z0) / BL), novos = 0, k, acima = c.y - alt(c.x, c.z), falta = [];
       for (k in blocos) blocos[k].m.forEach(function (o) { o.visible = false; });
       for (var b = Math.max(0, j0); b <= Math.min(m.nb - 1, j1); b++) for (var a = Math.max(0, i0); a <= Math.min(m.nb - 1, i1); a++) { var d = Math.hypot(Math.max(0, Math.abs(m.x0 + (a + .5) * BL - c.x) - 512), Math.max(0, Math.abs(m.z0 + (b + .5) * BL - c.z) - 512), acima * .7); if (d > RAIO) continue; var q = blocos[a + ',' + b]; if (!q) { falta.push([d, a, b]); continue; } if (q.m.length) q.m[d < (celular ? 1500 : 2600) ? 0 : 1].visible = true; }
@@ -68,9 +84,9 @@ window.CriarVerde = function (T, MU, cena, celular, evita, fixas, ren) {
       else if (falta.length && falta[0][0] < 300) { bloco(falta[0][1], falta[0][2]); novos++; } // o bloco em volta da câmera (depois de um salto) sai inteiro neste quadro
       else { if (tarefa && !falta.some(function (f) { return f[1] === tarefa.a && f[2] === tarefa.b; })) tarefa = null; if (!tarefa && falta.length) tarefa = { a: falta[0][1], b: falta[0][2], d: falta[0][0], j: 0, l: [] }; if (tarefa && avanca(t0 + FATIA) && ultD < PERTO) novos++; } // os outros em fatias, o mais perto primeiro (se a câmera se afastou do bloco em curso, ele é largado). Bloco longe não conta como novo, para não refazer a sombra a cada quadro
       // árvores de perto
-      var px = c.x, pz = c.z; if (acima > 420) { if (up.value.z) { up.value.z = 0; gp.concat(gm).forEach(function (q) { q.instanceCount = 0; }); return true; } return novos > 0; }
+      var px = c.x, pz = c.z; if (acima > 420) { if (up.value.z) { up.value.z = 0; gp.concat(gm).forEach(function (q) { q.instanceCount = 0; }); return true; } return novos > 0 || !!refez; }
       if (Math.hypot(px - ult[0], pz - ult[1]) > (celular ? 17 : 9) || novos || !up.value.z) { ult = [px, pz]; var l = [], R = Math.sqrt(Math.max(0, RP * RP)); for (b = Math.floor((pz - R - m.z0) / BL); b <= Math.floor((pz + R - m.z0) / BL); b++) for (a = Math.floor((px - R - m.x0) / BL); a <= Math.floor((px + R - m.x0) / BL); a++) { q = blocos[a + ',' + b]; if (q) q.l.forEach(function (t) { var d = Math.hypot(t[0] - px, t[2] - pz); if (d < R) l.push([d, t]); }); } l.sort(function (a, b) { return a[0] - b[0]; }); if (l.length > NP) { R = l[NP][0]; l.length = NP; } up.value.set(px, pz, R); var s_ = gp.map(function () { return []; }), s2 = gm.map(function () { return []; }); l.forEach(function (e) { var c_ = e[1][5] > 2.5 ? 6 : e[1][8] || 0; (e[0] < DN ? s_ : s2)[c_].push(e[1]); }); gp.forEach(function (q, i) { poe(q, s_[i]); }); gm.forEach(function (q, i) { poe(q, s2[i]); }); return true; }
-      return novos > 0;
-    }, ajusta: function (n, r) { NP = Math.min(NM_, n); RP = r; ult[0] = 1e9; }, estado: function () { var n = 0, k; for (k in blocos) n += blocos[k].l.length; return n; }
+      return novos > 0 || !!refez;
+    }, ajusta: function (n, r) { NP = Math.min(NM_, n); RP = r; ult[0] = 1e9; }, presas: function (f) { var A = window.__APP.m(), n = 0, k; for (k in blocos) blocos[k].l.forEach(function (t) { if (A.CE.dentro(t[0], t[2], f || 0)) n++; }); return n; }, estado: function () { var n = 0, k; for (k in blocos) n += blocos[k].l.length; return n; }
   };
 };
