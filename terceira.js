@@ -32,7 +32,7 @@ window.CriarTerceira = function (T, GE, cena, celular, MU) {
   }
   function usaHeroi() { return eHeroi(idx) && mh; }
   var BR = [[0, 0, 0], [0, 0, 0]], CO = [0, 0], sb;
-  function balanca(p) { var s_ = Math.max(-1, Math.min(1, MV.passo(p) / .62)); sb = sb === undefined ? s_ : sb + (s_ - sb) * .5; [-sb, sb].forEach(function (f, k) { BR[k][0] = f > 0 ? -.40 * f - .04 : -.24 * f - .04; BR[k][1] = .085; BR[k][2] = .18; CO[k] = -.24 - .30 * Math.max(0, f); }); MV.bracos(p, sx, BR, CO); }
+  function balanca(p) { var s_ = Math.max(-1, Math.min(1, MV.passo(p) / .62)); sb = sb === undefined ? s_ : sb + (s_ - sb) * .5; [-sb, sb].forEach(function (f, k) { var a_ = 1 + .45 * kRun; BR[k][0] = (f > 0 ? -.40 * f : -.24 * f) * a_ - .04 - .10 * kRun; BR[k][1] = .085 + .03 * kRun; BR[k][2] = .18; CO[k] = -.24 - .30 * Math.max(0, f) - 1.05 * kRun; }); MV.bracos(p, sx, BR, CO); }
   // postura reta, a mesma dos pedestres (pedestres.js)
   var qA = new T.Quaternion(), qB = new T.Quaternion(), eZ = new T.Vector3(0, 0, 1), eY = new T.Vector3(0, 1, 0), eX = new T.Vector3(1, 0, 0), RET = [[0, .45, .45], [1, .75, .6], [2, .85, .8]];
   function endireita(p) { RET.forEach(function (r) { var j = r[0] * 4; qA.set(p.q[j], p.q[j + 1], p.q[j + 2], p.q[j + 3]); var x = qA.x, y = qA.y, z = qA.z, w_ = qA.w, ux = 2 * (x * y - w_ * z), uy = 1 - 2 * (x * x + z * z), fx = 2 * (x * z + w_ * y), fz = 1 - 2 * (x * x + y * y); qB.setFromAxisAngle(eZ, Math.atan2(ux, uy) * r[1]); qA.premultiply(qB); qB.setFromAxisAngle(eY, -Math.atan2(fx, fz) * r[2]); qA.premultiply(qB); p.q[j] = qA.x; p.q[j + 1] = qA.y; p.q[j + 2] = qA.z; p.q[j + 3] = qA.w; }); }
@@ -63,6 +63,12 @@ window.CriarTerceira = function (T, GE, cena, celular, MU) {
     var al = vel > 1.6 ? Math.max(-.26, Math.min(.26, -r * vel * .045)) : 0; incl += (al - incl) * Math.min(1, dt * 6);
     if (Math.abs(incl) < 1e-4) return; for (var i = 0; i < 15; i++) gira(p, i, eZ, incl); gira(p, 2, eZ, -incl * .45); p.x -= .9 * Math.sin(incl);
   }
+  // andar e correr do jogador: vai da captura de andar direto para a de corrida, sem o trote (o trote sobe e desce 16 cm por passo e parecia pulo).
+  // A passada cresce com a velocidade, como numa pessoa (a cerca de 4,6 m/s, ~3,1 m por ciclo, ~170 passos por minuto), para as pernas não girarem rápido demais.
+  var lA = MV.nova(), lB = MV.nova(), CA_ = MV.C.anda, CR_ = MV.C.corre, dA = CA_.v * CA_.T, dR = 3.1;
+  function passada(v) { return v <= CA_.v ? dA * Math.max(.55, v / CA_.v) : v <= 4.6 ? dA + (dR - dA) * (v - CA_.v) / (4.6 - CA_.v) : dR * Math.sqrt(v / 4.6); }
+  var kRun = 0; // 0 andando, 1 correndo: na corrida o cotovelo dobra (~80 graus) e o braço balança mais
+  function locomove(p, f, v) { var k = Math.max(0, Math.min(1, (v - 1.5) / (3.4 - 1.5))); k = k * k * (3 - 2 * k); kRun = k; MV.pega(lA, 'anda', (f + (CA_.f0 || 0)) * CA_.D, true); if (k > 0) { MV.pega(lB, 'corre', (f + (CR_.f0 || 0)) * CR_.D, true); MV.junta(p, lA, lB, k); } else MV.junta(p, lA, lA, 0); p.x *= .5; p.z *= .5; return p; }
   monta(idx);
   // retrato de cada personagem para o menu de Ajustes: monta o boneco parado numa cena à parte e desenha num alvo pequeno
   var FOTO = {};
@@ -95,7 +101,7 @@ window.CriarTerceira = function (T, GE, cena, celular, MU) {
     quadro: function (dt, x, y, z, ya, vel, vis) {
       var H_ = usaHeroi(); g.visible = !!vis && !H_; gh.visible = !!vis && !!H_; if (!vis) { yaAnt = null; return; }
       mix += ((vel > .25 ? 1 : 0) - mix) * Math.min(1, dt * 7); t += dt;
-      var v = Math.max(.9, vel); fase += v * dt / MV.passada(v); MV.locomove(pA, fase, v); endireita(pA); balanca(pA); inclina(pA, ya, vel, dt);
+      var v = Math.max(.9, vel); fase += v * dt / passada(v); locomove(pA, fase, v); endireita(pA); balanca(pA); inclina(pA, ya, vel, dt);
       MV.pega(pT, 'parado1', t, true); MV.junta(pP, MV.P.neutro, pT, .5, MV.BRACOS); pP.x = pP.z = 0; endireita(pP); bracosSoltos(pP); trocaPeso(pP, dt);
       MV.junta(pF, pP, pA, mix); MV.olha(pF, olhar(ya, dt)); MV.aplica(M, sx, pF);
       if (H_) { HE.deriva(M, MH, dt); mh.position.set(x, y + .03, z); mh.rotation.set(0, ya, 0); return; }

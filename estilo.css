@@ -91,7 +91,8 @@ html:not([data-aviso="1"]) #ficha p{display:none}
 #b-vista svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 @media (pointer:coarse){[data-modo=passeio] #b-corre{display:grid;place-items:center;position:fixed;z-index:5;right:calc(156px + env(safe-area-inset-right));bottom:calc(120px + var(--sa));width:64px;height:64px;border-radius:50%;background:#e07a3c;color:#fff;box-shadow:0 4px 16px #0006;touch-action:none;user-select:none;-webkit-user-select:none}}
 #b-corre svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-#b-corre.on{background:#c4602a;transform:scale(.94)}
+#b-corre.on{background:#c4602a;box-shadow:0 0 0 4px #fff,0 4px 16px #0006}
+@media (pointer:coarse) and (orientation:portrait){[data-modo=passeio] #b-corre{right:auto;left:calc(24px + env(safe-area-inset-left));bottom:calc(123px + var(--sa))}}
 @media (max-width:700px){[data-modo=passeio] #b-vista{right:14px;top:calc(66px + var(--st))}}
 
 /* mapa grande: busca, categorias e legenda */
