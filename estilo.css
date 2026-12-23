@@ -219,3 +219,5 @@ html:not([data-aviso="1"]) #ficha p{display:none}
 #mapao .f-acoes button{flex:1;height:34px;border-radius:99px;background:#10231d;color:#fff;font:600 13.5px Barlow,sans-serif}
 #mapao .f-acoes button+button{background:#e7e2d6;color:#14201b}
 @media (max-width:700px){#mapa-filtro span{display:none}#mapa-filtro{padding:0 12px}#mapao .pts{right:10px;left:10px;width:auto}#mapao .mtopo{gap:6px}}
+
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
