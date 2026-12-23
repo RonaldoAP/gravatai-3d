@@ -72,6 +72,8 @@ window.CriarVerde = function (T, MU, cena, celular, evita, fixas, ren) {
       q.m.forEach(function (o) { gl.remove(o); o.geometry.dispose(); }); delete blocos[k]; bloco(a, b, l.filter(function (t) { return !t.f; })); limpou = true; }
     if (limpou) ult[0] = 1e9;
   }
+  // grossura do tronco a ~1 m do chão, medida na própria malha (só madeira: ka.x > 0,75)
+  var RT = []; function raioT(c) { if (RT[c] !== undefined && RT[c][0] === AR.meio[c]) return RT[c][1]; var ge = AR.meio[c], p = ge && ge.attributes.position, k = ge && ge.attributes.ka, l = []; if (p && k) for (var i = 0; i < p.count; i++) if (k.getX(i) > .75 && p.getY(i) > .08 && p.getY(i) < .5) l.push(Math.hypot(p.getX(i), p.getZ(i))); l.sort(function (a, b) { return a - b; }); RT[c] = [ge, l.length ? Math.min(.16, l[l.length >> 1]) : .07]; return RT[c][1]; }
   ouve();
   return {
     quadro: function (cam, alvo, todos) {
@@ -87,6 +89,7 @@ window.CriarVerde = function (T, MU, cena, celular, evita, fixas, ren) {
       var px = c.x, pz = c.z; if (acima > 420) { if (up.value.z) { up.value.z = 0; gp.concat(gm).forEach(function (q) { q.instanceCount = 0; }); return true; } return novos > 0 || !!refez; }
       if (Math.hypot(px - ult[0], pz - ult[1]) > (celular ? 17 : 9) || novos || !up.value.z) { ult = [px, pz]; var l = [], R = Math.sqrt(Math.max(0, RP * RP)); for (b = Math.floor((pz - R - m.z0) / BL); b <= Math.floor((pz + R - m.z0) / BL); b++) for (a = Math.floor((px - R - m.x0) / BL); a <= Math.floor((px + R - m.x0) / BL); a++) { q = blocos[a + ',' + b]; if (q) q.l.forEach(function (t) { var d = Math.hypot(t[0] - px, t[2] - pz); if (d < R) l.push([d, t]); }); } l.sort(function (a, b) { return a[0] - b[0]; }); if (l.length > NP) { R = l[NP][0]; l.length = NP; } up.value.set(px, pz, R); var s_ = gp.map(function () { return []; }), s2 = gm.map(function () { return []; }); l.forEach(function (e) { var c_ = e[1][5] > 2.5 ? 6 : e[1][8] || 0; (e[0] < DN ? s_ : s2)[c_].push(e[1]); }); gp.forEach(function (q, i) { poe(q, s_[i]); }); gm.forEach(function (q, i) { poe(q, s2[i]); }); return true; }
       return novos > 0 || !!refez;
-    }, ajusta: function (n, r) { NP = Math.min(NM_, n); RP = r; ult[0] = 1e9; }, presas: function (f) { var A = window.__APP.m(), n = 0, k; for (k in blocos) blocos[k].l.forEach(function (t) { if (A.CE.dentro(t[0], t[2], f || 0)) n++; }); return n; }, estado: function () { var n = 0, k; for (k in blocos) n += blocos[k].l.length; return n; }
+    }, ajusta: function (n, r) { NP = Math.min(NM_, n); RP = r; ult[0] = 1e9; }, presas: function (f) { var A = window.__APP.m(), n = 0, k; for (k in blocos) blocos[k].l.forEach(function (t) { if (A.CE.dentro(t[0], t[2], f || 0)) n++; }); return n; }, estado: function () { var n = 0, k; for (k in blocos) n += blocos[k].l.length; return n; },
+    troncos: function (x, z, r) { var o = []; for (var b = Math.floor((z - r - m.z0) / BL); b <= Math.floor((z + r - m.z0) / BL); b++) for (var a = Math.floor((x - r - m.x0) / BL); a <= Math.floor((x + r - m.x0) / BL); a++) { var q = blocos[a + ',' + b]; if (q) q.l.forEach(function (t) { if (Math.abs(t[0] - x) > r || Math.abs(t[2] - z) > r) return; var v = t[5], c = v > 2.5 ? 6 : t[8] || 0; o.push([t[0], t[2], raioT(c) * (v > 2.5 ? t[3] * v * .62 : t[3])]); }); } return o; }
   };
 };

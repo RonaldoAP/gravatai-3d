@@ -39,5 +39,5 @@ window.CriarPlacas = function (T, MU, VI, PD, cena, celular) {
   [mPl, mPo].forEach(function (m) { m.frustumCulled = false; m.matrixAutoUpdate = false; cena.add(m); });
   // poste galvanizado do kit de rua (Blender), quando carregar
   if (window.KITRUA) window.KITRUA.then(function (K) { if (!K || !K.geo.placa_poste) return; var gq = K.geo.placa_poste.clone(); gq.setAttribute('cel', new T.InstancedBufferAttribute(cel2, 1)); if (!gq.attributes.uv) gq.setAttribute('uv', new T.BufferAttribute(new Float32Array(gq.attributes.position.count * 2), 2)); mPo.geometry = gq; });
-  return { total: n };
+  return { total: n, onde: P };
 };
