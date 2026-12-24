@@ -39,5 +39,10 @@ window.CriarPlacas = function (T, MU, VI, PD, cena, celular) {
   [mPl, mPo].forEach(function (m) { m.frustumCulled = false; m.matrixAutoUpdate = false; cena.add(m); });
   // poste galvanizado do kit de rua (Blender), quando carregar
   if (window.KITRUA) window.KITRUA.then(function (K) { if (!K || !K.geo.placa_poste) return; var gq = K.geo.placa_poste.clone(); gq.setAttribute('cel', new T.InstancedBufferAttribute(cel2, 1)); if (!gq.attributes.uv) gq.setAttribute('uv', new T.BufferAttribute(new Float32Array(gq.attributes.position.count * 2), 2)); mPo.geometry = gq; });
-  return { total: n, onde: P };
+  // placa atropelada: tomba na direção do tranco e fica no chão; volta ao lugar depois de 2 minutos, quando ninguém está perto
+  var CAI = [], eixo = new T.Vector3(), Q2 = new T.Quaternion();
+  function desenha(i) { var p = P[i], X = p.x + (p.ex || 0), Z = p.z + (p.ez || 0), y = alt(X, Z); E.set(0, p.a, 0); Qt.setFromEuler(E); if (p.an) { Q2.setFromAxisAngle(eixo.set(p.dz, 0, -p.dx), p.an); Qt.premultiply(Q2); } V.set(0, 2.18, 0); if (p.an) V.applyQuaternion(Q2); V.x += X; V.y += y + (p.an ? .05 : 0); V.z += Z; M4.compose(V, Qt, S); mPl.setMatrixAt(i, M4); M4.compose(V.set(X, y - .05 + (p.an ? .06 : 0), Z), Qt, S); mPo.setMatrixAt(i, M4); mPl.instanceMatrix.needsUpdate = mPo.instanceMatrix.needsUpdate = true; }
+  function cai(p, vx, vz) { var i = P.indexOf(p), v = Math.hypot(vx, vz) || 1; if (i < 0 || p.box.fora) return; p.box.fora = true; p.dx = vx / v; p.dz = vz / v; p.an = .02; p.va = Math.min(7, 1.2 + v * .35); p.vd = Math.min(5, v * .35); p.ex = p.ez = 0; p.tt = 0; CAI.push(i); }
+  function quadro(dt, c) { for (var k = CAI.length - 1; k >= 0; k--) { var i = CAI[k], p = P[i]; p.tt += dt; if (p.tt < 4) { p.va += 7 * Math.sin(p.an) * dt; p.an += p.va * dt; if (p.an > 1.53) { p.an = 1.53; p.va *= -.22; } p.ex += p.dx * p.vd * dt; p.ez += p.dz * p.vd * dt; p.vd *= Math.exp(-3 * dt); desenha(i); } else if (p.tt > 120 && Math.hypot(c.x - p.x, c.z - p.z) > 130) { p.an = p.ex = p.ez = 0; p.box.fora = false; desenha(i); CAI.splice(k, 1); } } }
+  return { total: n, onde: P, cai: cai, quadro: quadro };
 };

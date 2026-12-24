@@ -222,3 +222,13 @@ html:not([data-aviso="1"]) #ficha p{display:none}
 @media (max-width:700px){#mapa-filtro span{display:none}#mapa-filtro{padding:0 12px}#mapao .pts{right:10px;left:10px;width:auto}#mapao .mtopo{gap:6px}}
 
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+
+/* entrar no carro e descer */
+#b-carro{position:fixed;z-index:5;left:calc(50% + var(--t) / 2);bottom:92px;transform:translateX(-50%);display:flex;align-items:center;gap:9px;height:46px;padding:0 18px 0 12px;border-radius:99px;background:#e07a3c;color:#fff;box-shadow:0 4px 16px #0006;font:700 17px/1 var(--cond);white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#b-carro[hidden],[data-modo=vista] #b-carro,[data-modo=abertura] #b-carro,[data-lugares="1"] #b-carro{display:none}
+#b-carro:hover{background:#c4602a}
+#b-carro:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#b-carro svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#b-carro kbd{font:700 14px/1 var(--cond);background:#fff;color:#8a3f15;border-radius:5px;padding:5px 8px}
+@media (pointer:coarse){#b-carro kbd{display:none}#b-carro{height:52px;left:50%;bottom:calc(250px + var(--sa))}[data-modo=dirigir] #b-carro{left:auto;right:20px;bottom:auto;top:calc(120px + var(--st));transform:none;height:46px}}
+@media (pointer:coarse) and (max-height:500px){#b-carro{bottom:calc(20px + var(--sa))}}
