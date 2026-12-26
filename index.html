@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR" data-modo="abertura" data-hora="dia">
-<head><script>window.VERSAO="af64e60e"</script>
+<head><script>window.VERSAO="e3e4843f"</script>
 <script>window.__ERR=[];addEventListener('error',function(e){__ERR.push((e.message||'erro')+' @'+(e.filename||'').split('/').pop()+':'+e.lineno)});addEventListener('unhandledrejection',function(e){__ERR.push('promessa: '+String(e.reason&&e.reason.message||e.reason))});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="estilo.css?v=af64e60e">
+<link rel="stylesheet" href="estilo.css?v=e3e4843f">
 </head>
 <body>
 <canvas id="cena" aria-label="Gravataí RolePlay. Arraste para mover o mapa, use a roda ou a pinça para aproximar e o botão direito para girar."></canvas>
@@ -52,8 +52,12 @@
 <p><a href="creditos.html" target="_blank" rel="noopener">Fontes e licenças dos dados</a></p>
 <p class="assina">Desenvolvido por <a href="https://www.instagram.com/oronaldox/" target="_blank" rel="noopener">oronaldox</a></p></section></div></div></dialog>
 
+<button id="b-penalti" class="pn-ent" hidden>Bater pênaltis</button>
+<div id="pn" hidden><button id="pn-sair" class="pn-canto" aria-label="Sair dos pênaltis">✕ Sair</button><button id="pn-som" class="pn-canto" aria-pressed="true">Som ligado</button>
+<div id="pn-placar" hidden><div class="pn-t">Cerâmica<div class="bolas" id="pn-bg"></div></div><strong id="pn-pt">0 × 0</strong><div class="pn-t d">Visitante<div class="bolas d" id="pn-bf"></div></div></div>
+<div id="pn-mira"></div><div id="pn-anel"></div><div id="pn-nota" role="status"></div><div id="pn-dica" role="status" hidden></div><div id="pn-grito" role="status" aria-live="assertive"></div><div id="pn-caixa" hidden></div></div>
 <div id="carga"><img src="logo.webp" alt="Gravataí RolePlay" width="840" height="858" fetchpriority="high"><div class="barra"><i></i></div><span class="beta">Beta</span><p id="erro" hidden></p><small>Desenvolvido por <a href="https://www.instagram.com/oronaldox/" target="_blank" rel="noopener">oronaldox</a></small></div>
-<script src="vendor/three.min.js?v=af64e60e"></script><script src="vendor/GLTFLoader.js?v=af64e60e"></script><script src="vendor/meshopt_decoder.js?v=af64e60e"></script>
-<script src="clima.js?v=af64e60e"></script><script src="asfalto.js?v=af64e60e"></script><script src="mundo.js?v=af64e60e"></script><script src="predios.js?v=af64e60e"></script><script src="veiculos.js?v=af64e60e"></script><script src="motos.js?v=af64e60e"></script><script src="lugares.js?v=af64e60e"></script><script src="centro.js?v=af64e60e"></script><script src="mapa.js?v=af64e60e"></script><script src="vias.js?v=af64e60e"></script><script src="arvores.js?v=af64e60e"></script><script src="verde.js?v=af64e60e"></script><script src="marcos.js?v=af64e60e"></script><script src="movimento.js?v=af64e60e"></script><script src="modelos/real.js?v=af64e60e"></script><script src="gente.js?v=af64e60e"></script><script src="pedestres.js?v=af64e60e"></script><script src="heroi.js?v=af64e60e"></script><script src="terceira.js?v=af64e60e"></script><script src="efeitos.js?v=af64e60e"></script><script src="espelhos.js?v=af64e60e"></script><script src="lojas.js?v=af64e60e"></script><script src="som.js?v=af64e60e"></script><script src="capim.js?v=af64e60e"></script><script src="chuva.js?v=af64e60e"></script><script src="pneus.js?v=af64e60e"></script><script src="radar.js?v=af64e60e"></script><script src="detalhes.js?v=af64e60e"></script><script src="vida.js?v=af64e60e"></script><script src="placas.js?v=af64e60e"></script><script src="aquece.js?v=af64e60e"></script><script src="solidos.js?v=af64e60e"></script><script src="batidas.js?v=af64e60e"></script><script src="app.js?v=af64e60e"></script>
+<script src="vendor/three.min.js?v=e3e4843f"></script><script src="vendor/GLTFLoader.js?v=e3e4843f"></script><script src="vendor/meshopt_decoder.js?v=e3e4843f"></script>
+<script src="clima.js?v=e3e4843f"></script><script src="asfalto.js?v=e3e4843f"></script><script src="mundo.js?v=e3e4843f"></script><script src="predios.js?v=e3e4843f"></script><script src="veiculos.js?v=e3e4843f"></script><script src="motos.js?v=e3e4843f"></script><script src="lugares.js?v=e3e4843f"></script><script src="centro.js?v=e3e4843f"></script><script src="mapa.js?v=e3e4843f"></script><script src="vias.js?v=e3e4843f"></script><script src="arvores.js?v=e3e4843f"></script><script src="verde.js?v=e3e4843f"></script><script src="marcos.js?v=e3e4843f"></script><script src="movimento.js?v=e3e4843f"></script><script src="modelos/real.js?v=e3e4843f"></script><script src="gente.js?v=e3e4843f"></script><script src="pedestres.js?v=e3e4843f"></script><script src="heroi.js?v=e3e4843f"></script><script src="terceira.js?v=e3e4843f"></script><script src="efeitos.js?v=e3e4843f"></script><script src="espelhos.js?v=e3e4843f"></script><script src="lojas.js?v=e3e4843f"></script><script src="som.js?v=e3e4843f"></script><script src="capim.js?v=e3e4843f"></script><script src="chuva.js?v=e3e4843f"></script><script src="pneus.js?v=e3e4843f"></script><script src="radar.js?v=e3e4843f"></script><script src="detalhes.js?v=e3e4843f"></script><script src="vida.js?v=e3e4843f"></script><script src="placas.js?v=e3e4843f"></script><script src="aquece.js?v=e3e4843f"></script><script src="solidos.js?v=e3e4843f"></script><script src="batidas.js?v=e3e4843f"></script><script src="app.js?v=e3e4843f"></script>
 </body>
 </html>
