@@ -7,9 +7,9 @@ window.CLIMA = window.ARENA_CLIMA = (function (T) {
     tarde: { dia: 1, acesa: .8, neb: 17000, solD: V(-.78, .34, -.50), solC: V(4.6, 2.45, 1.10), ambC: V(.56, .55, .70), nev: V(.98, .60, .40), alto: V(.16, .24, .50) },
     noite: { dia: 0, acesa: 1, neb: 15000, solD: V(.42, .72, -.50), solC: V(.060, .078, .125), ambC: V(.040, .054, .092), nev: V(.026, .036, .068), alto: V(.0035, .0075, .022) }
   };
-  Object.keys(M).forEach(function (k) { M[k].molha = M[k].chove = 0; }); var NUM = ['dia', 'acesa', 'neb', 'molha', 'chove'], VEC = ['solD', 'solC', 'ambC', 'nev', 'alto'], U = {}, a = M.dia, de = null, para = null, t = 1, nome = 'dia', tempo = 'limpo', ouve = [];
+  Object.keys(M).forEach(function (k) { M[k].molha = M[k].chove = 0; }); var dur = 1.6, NUM = ['dia', 'acesa', 'neb', 'molha', 'chove'], VEC = ['solD', 'solC', 'ambC', 'nev', 'alto'], U = {}, a = M.dia, de = null, para = null, t = 1, nome = 'dia', tempo = 'limpo', ouve = [];
   // tempo escolhido nos ajustes: chuva fecha o céu e molha o chão; neblina encurta a vista
-  function mistura(n, w) { var b = M[n]; if (w === 'limpo') return b; var r = {}, z = w === 'neblina', cz = V(1, 1.03, 1.08).multiplyScalar(b.dia < .5 ? .020 : n === 'tarde' ? .40 : z ? .62 : .40), L = function (a, c, k) { return a.clone().lerp(c, k); }; NUM.forEach(function (c) { r[c] = b[c]; }); r.neb = z ? (b.dia < .5 ? 230 : 260) : 2600; r.molha = z ? .25 : 1; r.chove = z ? 0 : 1; if (b.dia > .5) r.acesa = Math.max(b.acesa, z ? .35 : .30); r.solD = b.solD.clone(); r.solC = b.solC.clone().multiplyScalar(z ? .22 : .10); r.ambC = b.dia < .5 ? b.ambC.clone().multiplyScalar(1.15) : L(b.ambC, V(.80, .84, .90), .75).multiplyScalar(z ? 1.25 : .86); r.nev = L(b.nev, cz, n === 'tarde' ? .75 : .95); r.alto = L(b.alto, cz.clone().multiplyScalar(z ? .97 : .62), .95); return r; }
+  function mistura(n, w, b) { b = b || M[n]; if (w === 'limpo') return b; var r = {}, z = w === 'neblina', cz = V(1, 1.03, 1.08).multiplyScalar(b.dia < .5 ? .020 : n === 'tarde' ? .40 : z ? .62 : .40), L = function (a, c, k) { return a.clone().lerp(c, k); }; NUM.forEach(function (c) { r[c] = b[c]; }); r.neb = z ? (b.dia < .5 ? 230 : 260) : 2600; r.molha = z ? .25 : 1; r.chove = z ? 0 : 1; if (b.dia > .5) r.acesa = Math.max(b.acesa, z ? .35 : .30); r.solD = b.solD.clone(); r.solC = b.solC.clone().multiplyScalar(z ? .22 : .10); r.ambC = b.dia < .5 ? b.ambC.clone().multiplyScalar(1.15) : L(b.ambC, V(.80, .84, .90), .75).multiplyScalar(z ? 1.25 : .86); r.nev = L(b.nev, cz, n === 'tarde' ? .75 : .95); r.alto = L(b.alto, cz.clone().multiplyScalar(z ? .97 : .62), .95); return r; }
   Object.keys(M).forEach(function (k) { M[k].solD.normalize(); });
   NUM.forEach(function (k) { U[k] = { value: a[k] }; }); VEC.forEach(function (k) { U[k] = { value: a[k].clone() }; });
   U.rente = { value: 0 }; U.cru = { value: 0 }; U.env = { value: null }; U.envC = { value: new T.Vector4(0, 0, 0, 0) }; U.olho = { value: V(0, 0, 0) }; U.t = { value: 0 }; U.sMap = { value: null }; U.sMat = { value: new T.Matrix4() }; U.sPx = { value: 1 / 2048 }; U.sOn = { value: 0 }; U.sBi = { value: new T.Vector2(.0001, .1) }; U.sMap2 = { value: null }; U.sMat2 = { value: new T.Matrix4() }; U.sCf2 = { value: new T.Vector4(1 / 2048, .0001, .02, 0) }; U.ultra = { value: 0 }; U.sPn = { value: new T.Vector4(0, 0, 0, 0) };
@@ -35,12 +35,23 @@ window.CLIMA = window.ARENA_CLIMA = (function (T) {
     // relevo: inclina a normal conforme a altura h (em metros), sem textura de normal
     '#ifndef LEVE\nvec3 relevo(vec3 n,vec3 p,float h){vec3 a=dFdx(p),b=dFdy(p),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);return normalize(abs(d)*n-sign(d)*(dFdx(h)*r1+dFdy(h)*r2)+n*1e-9);}\n#endif\n' +
     'float solNaBoca(vec3 p){return 1.;}float solNaEsplanada(vec3 p){return 1.;}\n';
+  // relógio: a cor e o sol de qualquer hora saem da mistura de dia, fim de tarde e noite. O sol nasce a leste (x) às 6h12, passa ao norte (-z) e se põe às 18h48.
+  var ss = function (a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }, hr = 12, desde = 0, BASE = M.dia, DUR = 48 * 60;
+  function base(h) {
+    var th = (h - 6.2) / 12.6 * Math.PI, e = Math.sin(th), k = ss(.10, .55, e), nk = ss(.03, -.16, e), D = M.dia, A = M.tarde, N = M.noite, r = {};
+    NUM.forEach(function (c) { var v = A[c] + (D[c] - A[c]) * k; r[c] = v + (N[c] - v) * nk; }); VEC.forEach(function (c) { r[c] = A[c].clone().lerp(D[c], k).lerp(N[c], nk); });
+    r.solD = V(Math.cos(th) * .86, Math.max(e, .05) * .85, -.46).normalize().lerp(N.solD, nk).normalize(); r.acesa = Math.max(ss(.22, -.02, e), nk); r.molha = r.chove = 0;
+    r.nome = nk > .5 ? 'noite' : k < .5 ? 'tarde' : 'dia'; return r;
+  }
   function aplica(k) { NUM.forEach(function (c) { U[c].value = de[c] + (para[c] - de[c]) * k; }); VEC.forEach(function (c) { U[c].value.lerpVectors(de[c], para[c], k); }); U.solD.value.normalize(); }
   return {
     U: U, GLSL: GLSL, GLSL_G: 'uniform float dia,acesa;uniform vec3 solD,solC,ambC;float solNaBoca(vec3 p){return 1.;}\n', nome: function () { return nome; }, mudando: function () { return t < 1; }, ouvir: function (f) { ouve.push(f); f(nome); },
     uni: function (o) { return Object.assign(o || {}, U); },
-    mudar: function (n, ja) { if (!M[n]) return; de = {}; NUM.forEach(function (c) { de[c] = U[c].value; }); VEC.forEach(function (c) { de[c] = U[c].value.clone(); }); para = mistura(n, tempo); nome = n; t = ja ? 1 : 0; if (ja) aplica(1); ouve.forEach(function (f) { f(n); }); },
-    tempo: function (w, ja) { if (w === undefined) return tempo; tempo = w; this.mudar(nome, ja); },
-    quadro: function (dt, cam) { U.olho.value.copy(cam.position); U.t.value += dt; if (para && tempo !== 'limpo' && t >= 1) U.neb.value = Math.max(para.neb, Math.min(M[nome].neb, (cam.position.y - 45) * (tempo === 'neblina' ? 2.4 : 6))); if (t >= 1 || !para) return; t = Math.min(1, t + dt / 1.6); aplica(t * t * (3 - 2 * t)); }
+    mudar: function (n, ja) { if (M[n]) this.horario(n === 'dia' ? 12 : n === 'tarde' ? 17.6 : 21, ja); },
+    // h em horas (0 a 24). Passos pequenos do relógio entram devagar (3 s); trocar a hora ou o tempo leva 1,6 s
+    horario: function (h, ja, rapido) { hr = ((h % 24) + 24) % 24; desde = 0; var b = base(hr), era = nome; de = {}; NUM.forEach(function (c) { de[c] = U[c].value; }); VEC.forEach(function (c) { de[c] = U[c].value.clone(); }); BASE = b; nome = b.nome; para = mistura(nome, tempo, b); dur = rapido ? 1.6 : 3; t = ja ? 1 : 0; if (ja) aplica(1); if (nome !== era || ja || rapido) ouve.forEach(function (f) { f(nome); }); },
+    hora: function () { return hr; },
+    tempo: function (w, ja) { if (w === undefined) return tempo; tempo = w; this.horario(hr, ja, true); },
+    quadro: function (dt, cam) { U.olho.value.copy(cam.position); U.t.value += dt; desde += dt; hr = (hr + dt * 24 / DUR) % 24; if (desde > 20 && t >= 1) this.horario(hr); if (para && tempo !== 'limpo' && t >= 1) U.neb.value = Math.max(para.neb, Math.min(BASE.neb, (cam.position.y - 45) * (tempo === 'neblina' ? 2.4 : 6))); if (t >= 1 || !para) return; t = Math.min(1, t + dt / dur); aplica(t * t * (3 - 2 * t)); }
   };
 })(THREE);

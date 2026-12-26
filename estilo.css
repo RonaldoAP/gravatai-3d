@@ -232,3 +232,5 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 #b-carro kbd{font:700 14px/1 var(--cond);background:#fff;color:#8a3f15;border-radius:5px;padding:5px 8px}
 @media (pointer:coarse){#b-carro kbd{display:none}#b-carro{height:52px;left:50%;bottom:calc(250px + var(--sa))}[data-modo=dirigir] #b-carro{left:auto;right:20px;bottom:auto;top:calc(120px + var(--st));transform:none;height:46px}}
 @media (pointer:coarse) and (max-height:500px){#b-carro{bottom:calc(20px + var(--sa))}}
+
+.aj-hora{font-size:1.5rem;font-weight:700;margin:.2rem 0 1.2rem}
