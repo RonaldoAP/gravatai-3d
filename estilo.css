@@ -298,3 +298,11 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 #carga-lugar{background:#0b1a1499;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 @keyframes vitZoom{from{transform:scale(1.02)}to{transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){#carga-fundo i.vai{animation:none}}
+
+/* mapa grande sem o X de fechar: sai pelo Navegar, pelos botões de Andar e Dirigir ou tocando fora */
+#mapao>.fx{display:none!important}
+#mapao .mtopo{padding-right:12px}
+#mapao::backdrop{background:#0b1a14a6}
+#mapa-volta{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:99px;background:var(--mata);color:#fff;font:600 15px var(--cond)}
+#mapa-volta svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:900px){#mapa-volta span{display:none}#mapa-volta{width:44px;padding:0;justify-content:center}}
