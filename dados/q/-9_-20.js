@@ -1,0 +1,1 @@
+DADOS.chega('-9_-20',{"-36_-77":[[0,0],[0,110,1,1,1,1,1,28,14,1,0,1,4,1,0,0,0,0,0,0,0,0,0,1,1,1,1]]},'H4sIAAAAAAAC/wuRYmDwYWBgeC3HwDCnjoGBD8i+O/3ff3e2v/9jgWwtII4CYgMobYhER6PxYXQkEMsCcQQQywBxEhDzQmkeLHxKgBojA0Mj0L2yQPd+mvPvPy/H3/8gccZQBkYA0HD0edwAAAA=');

@@ -1,0 +1,1 @@
+DADOS.chega('5_-5',{"22_-18":[[0,39,1,0,0,0,0,0,1,1,1,1,1,1,1,1,1],[39,0]]},'H4sIAAAAAAAC/4vbxsCQJGfOr8LUwiDPYMyozSwEANrg7KYTAAAA');

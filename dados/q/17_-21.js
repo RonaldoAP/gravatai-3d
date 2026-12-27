@@ -1,0 +1,1 @@
+DADOS.chega('17_-21',{"68_-81":[[0,57,2,0,0,0,0,0,2,2,2,2,2,2,2,2,2],[57,0]]},'H4sIAAAAAAAC/1vJwMDACMQdTFOZDkvaGRoyhDPoM3gzqDKoMOhzvuGo+sXAwMwOALx6luYmAAAA');

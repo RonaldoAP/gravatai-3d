@@ -227,19 +227,28 @@ window.CriarCentro = function (T, MU, PD, cena, celular) {
   function marcaPisado(v) { if (!v.piso || v.piso === 'grama' || !v.pts) return; var p = [].concat.apply([], v.pts), a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (var i = 0; i < p.length; i += 2) { a0 = Math.min(a0, p[i]); a1 = Math.max(a1, p[i]); b0 = Math.min(b0, p[i + 1]); b1 = Math.max(b1, p[i + 1]); } for (var gx = Math.floor(a0 / 40); gx <= Math.floor(a1 / 40); gx++) for (var gz = Math.floor(b0 / 40); gz <= Math.floor(b1 / 40); gz++) { var k = gx * 100003 + gz, L = PIT.get(k); if (!L) PIT.set(k, L = []); L.push(p); } }
   function pisadoT(x, z) { var L = PIT.get(Math.floor(x / 40) * 100003 + Math.floor(z / 40)); return !!L && L.some(function (p) { return dentroP(p, x, z); }); }
   function constroi(k, D) {
+    // região que já veio antes e saiu (celular): os contornos de batida continuam guardados, só a malha volta
+    var de = META[k], f0 = forma.length, m0 = MUR.length, gu = PD.guarda; if (de) PD.guarda = function () {}; META[k] = 1;
+    try {
     regAt = k; blocos = {}; var Q0 = Q; Q = { p: [], u: [], k: [], i: [] };
     (D.predios || []).forEach(function (q) { try { predio(q); } catch (e) { console.warn('centro', q.id, e); } }); ACAB = false; (D.vazios || []).forEach(muro); ACAB = false;
-    (D.vazios || []).forEach(function (v) { if (v.piso !== 'salao') piso(v); marcaPisado(v); }); var Qa = Q; Q = { p: [], u: [], k: [], i: [] }; (D.vazios || []).forEach(function (v) { if (v.piso === 'salao') piso(v); }); var Qb = Q; Q = Q0;
-    var tg = new T.Group(); tg.userData.espelha = 1; fazBlocos(tg); g.add(tg); MU.lancador(tg, 'void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}');
+    (D.vazios || []).forEach(function (v) { if (v.piso !== 'salao') piso(v); if (!de) marcaPisado(v); }); var Qa = Q; Q = { p: [], u: [], k: [], i: [] }; (D.vazios || []).forEach(function (v) { if (v.piso === 'salao') piso(v); }); var Qb = Q; Q = Q0;
+    var tg = new T.Group(); tg.userData.espelha = 1; fazBlocos(tg); g.add(tg); LZM = MU.lancador(tg, 'void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', null, null, false, LZM);
     var ch = new T.Group(); g.add(ch); chaoMalha(Qa, -30, ch); chaoMalha(Qb, -20, ch); RS[k] = { g: tg, c: ch }; regAt = '*'; visAnt = ''; novo = true;
+    } finally { if (de) { forma.length = f0; MUR.length = m0; PD.guarda = gu; } }
     // avisa quem sorteou coisas antes desta região chegar (árvores em verde.js): caixa [x0, z0, x1, z1] dos prédios e vazios novos
     var cx = [1e9, 1e9, -1e9, -1e9]; (D.predios || []).concat(D.vazios || []).forEach(function (q) { (q.pts || []).forEach(function (p) { cx[0] = Math.min(cx[0], p[0]); cx[1] = Math.min(cx[1], p[1]); cx[2] = Math.max(cx[2], p[0]); cx[3] = Math.max(cx[3], p[1]); }); });
     if (cx[0] < cx[2]) OUV.forEach(function (f) { try { f(k, cx); } catch (e) { console.warn('centro ouve', e); } });
   }
   function faltam(x, z, R) { if (!RG) return 0; var TM = RG.tam, n = 0, k, p; for (k in RG.k) { if (RS[k]) continue; p = k.split('_'); if (Math.hypot((+p[0] + .5) * TM - x, (+p[1] + .5) * TM - z) - TM * .71 < R) n++; } return n; }
-  function regiao(x, z, R, pressa) {
+  // ---- janela (celular ou ?janela): só as regiões perto ficam montadas; as que passam da folga saem da memória (malha, contornos de letreiro) e voltam do arquivo quando alguém chega de novo.
+  // Do alto (hc = altura da câmera sobre o chão) nenhuma região fica: a cidade inteira vira a silhueta leve.
+  var JN = window.JANELA && window.JANELA.ativa ? window.JANELA : null, META = {}, LZM = null, aereo = false;
+  function soltaReg(k) { var o = RS[k]; if (!o || !o.g || !o.g.isObject3D) return; delete RS[k]; delete RSG[k]; visAnt = ''; [o.g, o.c].forEach(function (gr) { gr.traverse(function (m) { if (m.geometry) m.geometry.dispose(); }); gr.visible = false; if (gr.parent) gr.parent.remove(gr); if (MU.solta) MU.solta(gr); }); marca(k, 0); }
+  function regiao(x, z, R, pressa, hc) {
     if (!RG) return; var TM = RG.tam, k, p, d;
-    var vv = []; for (k in RS) { p = k.split('_'); d = Math.hypot((+p[0] + .5) * TM - x, (+p[1] + .5) * TM - z) - TM * .71; RS[k].g.visible = RS[k].c.visible = d < R * 1.3; if (d < R * 1.3 && RSG[k]) vv.push([d, k]); }
+    if (JN) { silhueta(); if (hc !== undefined) JN.aereo = aereo = hc > (aereo ? 380 : 450); R = aereo ? 0 : Math.min(R, JN.raio.centro || 700); for (k in RS) { if (!RS[k].g.isObject3D) continue; p = k.split('_'); d = Math.hypot((+p[0] + .5) * TM - x, (+p[1] + .5) * TM - z) - TM * .71; if (d > R * 1.3 + 250) { soltaReg(k); break; } } }
+    var vv = []; for (k in RS) { p = k.split('_'); d = Math.hypot((+p[0] + .5) * TM - x, (+p[1] + .5) * TM - z) - TM * .71; RS[k].g.visible = RS[k].c.visible = d < R * 1.3; if (JN && RS[k].g.isObject3D) marca(k, RS[k].g.visible ? 1 : 0); if (d < R * 1.3 && RSG[k]) vv.push([d, k]); }
     vv.sort(function (a, b) { return a[0] - b[0]; }); var vk = vv.map(function (a) { return a[1]; }); if (vk.join() !== visAnt) { visAnt = vk.join(); residentes(['*'].concat(vk)); }
     if (carregando || !pressa && performance.now() < proxR) return; var me = null, dm = 1e9;
     for (k in RG.k) { if (RS[k]) continue; p = k.split('_'); d = Math.hypot((+p[0] + .5) * TM - x, (+p[1] + .5) * TM - z) - TM * .71; if (d < R && d < dm) { dm = d; me = k; } }
@@ -247,5 +256,28 @@ window.CriarCentro = function (T, MU, PD, cena, celular) {
     if (CR[me]) { var D = CR[me]; delete CR[me]; constroi(me, D); proxR = performance.now() + (celular ? 450 : 250); return; }
     carregando = me; var sc = document.createElement('script'); sc.src = 'dados/reg/' + me + '.js' + (window.VERSAO ? '?v=' + window.VERSAO : ''); sc.onload = sc.onerror = function () { carregando = null; if (!(window.CENTRO_REG || {})[me]) RS[me] = { g: {}, c: {} }; sc.remove(); }; document.head.appendChild(sc);
   }
+  // ---- silhueta (só com janela): contorno, altura e cor de todos os prédios de ficha num só objeto, ~3 MB na placa. Some onde a região de verdade está montada e à vista.
+  var SL = null, SLi = {}, MK = new Uint8Array(256), tMK = null, mkSujo = false;
+  function marca(k, v) { var i = SLi[k]; if (i === undefined || MK[i] === v * 255) return; MK[i] = v * 255; mkSujo = true; if (tMK && mkSujo) { tMK.needsUpdate = true; mkSujo = false; } }
+  function silhueta() { if (SL !== null) return; SL = 0; var s = document.createElement('script'); s.src = 'dados/silhueta.js' + (window.VERSAO ? '?v=' + window.VERSAO : ''); s.onerror = function () { s.remove(); }; s.onload = function () { s.remove(); var d = window.SILHUETA; window.SILHUETA = null; if (!d) return; var b = atob(d.b), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); b = null;
+    new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(function (ab) { montaSil(d, ab); }).catch(function (e) { console.warn('silhueta', e); }); }; document.head.appendChild(s); }
+  function montaSil(d, ab) {
+    d.r.forEach(function (k, i) { SLi[k] = i; }); for (var k in RS) if (RS[k].g.isObject3D && RS[k].g.visible) MK[SLi[k]] = 255;
+    var dv = new DataView(ab), o = 0, P = [], A = [], B = [], I = [], V2 = [], sq = function (c) { return c.map(function (v) { return Math.round(Math.sqrt(Math.max(0, v)) * 255); }); };
+    while (o < ab.byteLength) { var ri = dv.getUint8(o), n = dv.getUint8(o + 1), h = dv.getUint16(o + 2, true) / 10, hx = function (j) { return '#' + [0, 1, 2].map(function (t) { return ('0' + dv.getUint8(o + j + t).toString(16)).slice(-2); }).join(''); }, ca = sq(cor(hx(4))), cb = sq(cor(hx(7))), x = dv.getInt32(o + 10, true), z = dv.getInt32(o + 14, true), pt = [[x / 10, z / 10]], cx = 0, cz = 0, i; o += 18;
+      for (i = 1; i < n; i++) { x += dv.getInt16(o, true); z += dv.getInt16(o + 2, true); o += 4; pt.push([x / 10, z / 10]); }
+      pt.forEach(function (q) { cx += q[0] / n; cz += q[1] / n; }); var y0 = alt(cx, cz) + .16, v0 = P.length / 3;
+      for (i = 0; i < n; i++) { P.push(pt[i][0], y0 - 1.6, pt[i][1]); A.push(ca[0], ca[1], ca[2], 0); B.push(cb[0], cb[1], cb[2], ri); }
+      for (i = 0; i < n; i++) { P.push(pt[i][0], y0 + h, pt[i][1]); A.push(ca[0], ca[1], ca[2], 255); B.push(cb[0], cb[1], cb[2], ri); }
+      for (i = 0; i < n; i++) { var j = (i + 1) % n; I.push(v0 + i, v0 + j, v0 + n + j, v0 + i, v0 + n + j, v0 + n + i); }
+      V2.length = 0; pt.forEach(function (q) { V2.push(new T.Vector2(q[0], q[1])); }); TRI.triangulateShape(V2, []).forEach(function (f) { I.push(v0 + n + f[0], v0 + n + f[1], v0 + n + f[2]); }); }
+    var ge = new T.BufferGeometry(); ge.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); ge.setAttribute('cs', new T.BufferAttribute(new Uint8Array(A), 4, true)); ge.setAttribute('ct', new T.BufferAttribute(new Uint8Array(B), 4, true)); ge.setIndex(new T.BufferAttribute(P.length / 3 > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1)); ge.computeBoundingSphere(); P = A = B = I = null;
+    tMK = new T.DataTexture(MK, 256, 1, T.RedFormat, T.UnsignedByteType); tMK.needsUpdate = true; tMK.userData.vivo = 1;
+    var m = new T.ShaderMaterial({ uniforms: CL.uni({ msk: { value: tMK } }), side: T.DoubleSide,
+      vertexShader: 'attribute vec4 cs,ct;uniform sampler2D msk;varying vec3 vW,vA,vB;void main(){float m=texture2D(msk,vec2((floor(ct.w*255.+.5)+.5)/256.,.5)).r;vA=cs.rgb*cs.rgb;vB=ct.rgb*ct.rgb;vW=position;gl_Position=m>.5?vec4(0.,0.,-2.,1.):projectionMatrix*viewMatrix*vec4(position,1.);}',
+      fragmentShader: CL.GLSL + 'varying vec3 vW,vA,vB;void main(){vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(n,olho-vW)<0.)n=-n;float tt=step(.7,abs(n.y)),dd=length(olho-vW),fd=smoothstep(500.,2200.,dd);vec3 b=mix(vA,vB,tt);' +
+        'vec2 q=vec2(dot(vW.xz,normalize(vec2(-n.z,n.x)+1e-4)),vW.y)/vec2(2.7,3.);vec2 f=fract(q);float w=step(.24,f.x)*step(f.x,.76)*step(.34,f.y)*step(f.y,.80),lt=step(.58,h1(floor(q)))*w;w=mix(w,.22,fd)*(1.-tt);lt=mix(lt,.09,fd)*(1.-tt);' +
+        'vec3 c=b*(1.-.38*w)*luz(n,1.,1.);c+=vec3(1.,.72,.42)*lt*acesa*(1.-dia*.85)*.9;gl_FragColor=fim(nevoa(c,vW));}' });
+    SL = new T.Mesh(ge, m); SL.matrixAutoUpdate = false; SL.name = 'silhueta'; g.add(SL); }
   var R = C.area || caixaR; return { muros: MUR, regiao: regiao, faltam: faltam, ouve: function (f) { OUV.push(f); }, novo: function () { var n = novo; novo = false; return n; }, seco: LU.seco, pisado: function (x, z) { return LU.pisado(x, z) || pisadoT(x, z); }, plantas: LU.arvores, pinta: pinta, total: (C.predios || []).length + (RG ? Object.keys(RG.k).reduce(function (a, k) { return a + RG.k[k]; }, 0) : 0), tri: nt, malha: gp, dentro: function (x, z, f) { f = f || 0; if (!GD) GD = new Map(); forma.slice(GDn).forEach(function (q) { GDn++; var p = q.p, a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (var i = 0; i < p.length; i += 2) { a0 = Math.min(a0, p[i]); a1 = Math.max(a1, p[i]); b0 = Math.min(b0, p[i + 1]); b1 = Math.max(b1, p[i + 1]); } for (var gx = Math.floor((a0 - 4) / 40); gx <= Math.floor((a1 + 4) / 40); gx++) for (var gz = Math.floor((b0 - 4) / 40); gz <= Math.floor((b1 + 4) / 40); gz++) { var k = gx * 100003 + gz, L = GD.get(k); if (!L) GD.set(k, L = []); L.push(q); } }); var LG = GD.get(Math.floor(x / 40) * 100003 + Math.floor(z / 40)); if (!LG) return false; return LG.some(function (q) { var p = q.p, r = false, n = p.length, m = 1e9; for (var i = 0, j = n - 2; i < n; j = i, i += 2) { if ((p[i + 1] > z) !== (p[j + 1] > z) && x < (p[j] - p[i]) * (z - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) r = !r; if (f) { var ux = p[i] - p[j], uz = p[i + 1] - p[j + 1], t = Math.max(0, Math.min(1, ((x - p[j]) * ux + (z - p[j + 1]) * uz) / (ux * ux + uz * uz || 1))); m = Math.min(m, Math.hypot(x - p[j] - ux * t, z - p[j + 1] - uz * t)); } } return r || m < f; }); }, area: R };
 };

@@ -11,7 +11,7 @@ window.CriarMundo = async function (T, cena, ren, celular, aviso) {
   function nor(a, b) { var l = H[b * NH + Math.max(0, a - 1)], d = H[b * NH + Math.min(NH - 1, a + 1)], c = H[Math.max(0, b - 1) * NH + a], e = H[Math.min(NH - 1, b + 1) * NH + a], x = (l - d) / (2 * PS), z = (c - e) / (2 * PS), q = 1 / Math.hypot(x, 1, z); return [x * q, q, z * q]; }
 
   // ---- solo em textura: canais separados para as bordas ficarem macias
-  var NC = m.nc, N2 = celular ? NC / 2 : NC, pas = NC / N2, S = D.solo, tA = new Uint8Array(N2 * N2 * 4), tB = new Uint8Array(N2 * N2), o;
+  var NC = m.nc, N2 = celular && !m.leve ? NC / 2 : NC /* a cidade leve já vem na metade */, pas = NC / N2, S = D.solo, tA = new Uint8Array(N2 * N2 * 4), tB = new Uint8Array(N2 * N2), o;
   for (j = 0; j < N2; j++) for (i = 0; i < N2; i++) { o = (j * pas * NC + i * pas); var c = S[o], k = (j * N2 + i); tA[k * 4] = c === 1 ? 255 : 0; tA[k * 4 + 1] = c === 2 || c === 3 ? 255 : 0; tA[k * 4 + 2] = c === 3 ? 255 : 0; tA[k * 4 + 3] = D.agua[o] * 17; tB[k] = c === 5 ? 1 : c === 6 ? 2 : c === 7 ? 3 : c === 8 ? 4 : 0; }
   var N3 = N2 / 2, tC = new Uint8Array(N3 * N3 * 4); for (j = 0; j < N2; j++) for (i = 0; i < N2; i++) { c = tB[j * N2 + i]; if (c) tC[((j >> 1) * N3 + (i >> 1)) * 4 + c - 1] += 63; } tB = null;
   function tex(d, n) { var x = new T.DataTexture(d, n, n, T.RGBAFormat); x.magFilter = T.LinearFilter; x.minFilter = T.LinearMipmapLinearFilter; x.generateMipmaps = true; x.anisotropy = celular ? 2 : 8; x.needsUpdate = true; return x; }
@@ -67,6 +67,8 @@ window.CriarMundo = async function (T, cena, ren, celular, aviso) {
   CL.U.sMap.value = rs.depthTexture; CL.U.sPx.value = 1 / NS; var cs = new T.OrthographicCamera(-1, 1, 1, -1, 1, 9000), fs = { x: 1e9, z: 0, r: 0, d: new T.Vector3() }, lanca = [], vz = new T.Scene(); vz.matrixAutoUpdate = false; var PROF = 'void main(){gl_FragColor=vec4(1.);}';
   // vivo = só entra na sombra de perto, refeita a todo quadro (carros andando e gente)
   function lancador(o, vs, un, fs, vivo, pronto) { var mm = pronto || new T.ShaderMaterial({ uniforms: CL.uni(un || {}), vertexShader: vs, fragmentShader: fs || PROF, side: T.DoubleSide }); lanca.push({ o: o, m: mm, v: !!vivo }); return mm; }
+  // quem sai da cena (janela do celular) deixa de lançar sombra; o material fica para quem o passou pronto
+  function solta(o) { for (var i = lanca.length - 1; i >= 0; i--) if (lanca[i].o === o) lanca.splice(i, 1); }
   function pinta(cs, alvo, n, x, z, raio, vivos) {
     var s = CL.U.solD.value, y = alt(x, z); cs.left = cs.bottom = -raio; cs.right = cs.top = raio; cs.near = 1; cs.far = 5000; cs.position.set(x + s.x * 2500, y + s.y * 2500, z + s.z * 2500); cs.up.set(0, 1, 0); cs.lookAt(x, y, z); if (vivos) { cs.near = 2300; cs.far = 2700; } cs.updateMatrixWorld(); cs.updateProjectionMatrix();
     var tx = 2 * raio / n, v = new T.Vector3(0, 0, 0).applyMatrix4(cs.matrixWorldInverse); cs.left -= v.x % tx; cs.right -= v.x % tx; cs.top -= v.y % tx; cs.bottom -= v.y % tx; cs.updateProjectionMatrix();
@@ -81,5 +83,5 @@ window.CriarMundo = async function (T, cena, ren, celular, aviso) {
   // segunda camada: nítida, em volta de quem anda ou dirige
   var r2 = null, n2 = 0, c2 = new T.OrthographicCamera(-1, 1, 1, -1, 1, 5000); function detalhe(n) { n2 = celular ? 0 : n; CL.U.sCf2.value.w = 0; if (r2) { r2.dispose(); r2 = null; } if (!n2) return; r2 = new T.WebGLRenderTarget(n2, n2, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); r2.depthTexture = new T.DepthTexture(n2, n2, T.UnsignedIntType); r2.depthTexture.minFilter = r2.depthTexture.magFilter = T.NearestFilter; CL.U.sMap2.value = r2.depthTexture; }
   function sombraPerto(x, z, raio) { if (!n2 || !raio) { CL.U.sCf2.value.w = 0; return; } CL.U.sCf2.value.w = 0; var g = CL.U.sMap2.value; CL.U.sMap2.value = null; var tx = pinta(c2, r2, n2, x, z, raio, true); CL.U.sMap2.value = g; CL.U.sMat2.value.multiplyMatrices(c2.projectionMatrix, c2.matrixWorldInverse); CL.U.sCf2.value.set(1 / n2, (.035 + tx * .9) / 400, .02 + tx * 1.1, 1); CL.U.sPn.value.set(CL.U.ultra.value, .6 / (2 * raio), 400 * .0125 / (2 * raio), 0); }
-  return { D: D, m: m, alt: alt, solo: solo, agua: agua, centro: centro, UT: UT, TER: TER, SOLO: SOLO, niveis: niveis, lancador: lancador, sombreia: sombreia, sombraPerto: sombraPerto, detalhe: detalhe, ceu: ceu, leve: celular, terreno: gT };
+  return { D: D, m: m, alt: alt, solo: solo, agua: agua, centro: centro, UT: UT, TER: TER, SOLO: SOLO, niveis: niveis, lancador: lancador, solta: solta, sombreia: sombreia, sombraPerto: sombraPerto, detalhe: detalhe, ceu: ceu, leve: celular, terreno: gT };
 };
