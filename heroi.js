@@ -43,7 +43,7 @@ window.CriarHeroi = function (T, GE, celular) {
     'if(lus>.5){vec3 rf=reflect(-ol,n);float fz=.08+.92*pow(1.-max(0.,dot(n,ol)),4.);vec3 ce=mix(ambC*.5+vec3(.02),mix(ambC,solC*.35+ambC,.4)*1.1,smoothstep(-.15,.5,rf.y));c+=mix(vec3(.02,.018,.015),ce,dia*.8+.2)*fz;}' +
     'c*=luz;c=c*(1.+c*.12)/(1.+c*.32);c=pow(max(c,0.),vec3(.4545));gl_FragColor=vec4(c*1.06,1.);}';
   var TX = {};
-  function tex(n) { if (!TX[n]) { var t = TX[n] = new T.TextureLoader().load('modelos/real-heroi' + n + (celular ? '-m' : '') + '.webp'); t.anisotropy = celular ? 2 : 8; } return TX[n]; }
+  function tex(n) { if (!TX[n]) { var u = 'modelos/real-heroi' + n + (celular ? '-m' : '') + '.webp', t = TX[n] = celular ? new T.Texture() : new T.TextureLoader().load(u); t.anisotropy = celular ? 2 : 8; if (celular) { var im = new Image(); im.onload = function () { var k = Math.min(1, 512 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; }; im.src = u; } } return TX[n]; } /* celular: no máximo 512 px (o relevo era 1024) */
   function ossos() { var o = []; for (var i = 0; i < NB; i++) o.push(new T.Matrix4()); return o; }
   function material(M, luz) {
     var u = CL.uni({ ossos: { value: M }, pel: { value: tex('') }, rel: { value: tex('-n') }, luz: luz || { value: 1 }, relevo: { value: celular ? .7 : 1 } });

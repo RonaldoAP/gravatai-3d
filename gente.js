@@ -97,7 +97,9 @@ window.CriarGente = function (T, ren, celular) {
     'c*=luz;c=c*(1.+c*.12)/(1.+c*.32);c=pow(max(c,0.),vec3(.4545));gl_FragColor=vec4(c*1.06,1.);}';
   var id = []; for (i = 0; i < 15; i++) id.push(new T.Matrix4());
   var branco = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true; var TXR = {};
-  function texReal(k) { if (!TXR[k]) { var t = TXR[k] = new T.TextureLoader().load('modelos/real-' + k + (celular ? '-m' : '') + '.webp'); t.anisotropy = 4; } return TXR[k]; }
+  function texReal(k) { if (!TXR[k]) { var u = 'modelos/real-' + k + (celular ? '-m' : '') + '.webp', t = TXR[k] = celular ? new T.Texture() : new T.TextureLoader().load(u); t.anisotropy = 4; if (celular) menor(u, 256, t); } return TXR[k]; }
+  // celular: a pele vai à placa com no máximo 256 px de lado (era 512): 21 tipos de pessoa, um quarto da memória
+  function menor(u, L, t) { var im = new Image(); im.onload = function () { var k = Math.min(1, L / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; }; im.src = u; }
   function material(r, inst) {
     var u = { real: { value: r.real ? 1 : 0 }, pel: { value: r.real ? texReal(r.real) : branco }, ossos: { value: r.ossos || id }, otx: { value: r.otx || branco }, oK: { value: r.oK || 1 }, tx: { value: tx }, txN: { value: txN }, nome: { value: r.nome === undefined ? -1 : r.nome }, mov: { value: 0 }, fase: { value: 0 }, suor: { value: 0 }, fora: { value: r.fora || 0 }, neutro: { value: 0 }, luz: r.luz || { value: 1 }, alto7: { value: r.alto || 0 }, boca: { value: r.boca || 0 }, barba: { value: r.barba || 0 }, fem: { value: r.s === 'f' ? 1 : 0 }, clube: { value: r.clube || 0 }, bermuda: { value: r.bermuda || 0 }, OM: { value: V.apply(null, D.j[r.s][0]) },
       tipo: { value: new T.Vector4(r.padrao, r.manga || (r.s === 'f' ? .125 : .165), r.jeans ? 1 : 0, r.gola || 0) }, num: { value: new T.Vector4(r.num === undefined ? -1 : r.num, r.esc === undefined || !(r.esc ? ESC.fla : ESC.gre) ? -1 : r.esc, 0, 0) } };

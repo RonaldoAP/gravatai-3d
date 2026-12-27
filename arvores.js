@@ -40,7 +40,7 @@ window.CriarArvores = function (T, ren, celular) {
   var velhas = VELHA.map(function (e, i) { return [monta(e, celular ? .5 : 1, i === 2 ? [.03, .07, .03] : [.067, .117, .027]), null]; });
   var perto = MAPA.map(function (k) { return velhas[k][0]; }), meio = perto.slice();
   // ---- retratos: cor (luz da folha, sombra interna, casca/flor) e normal, 9 espécies x 8 rumos x 3 alturas
-  var TL = celular ? 96 : 136, W = TL * AZ * EL, H = TL * NE, op = { minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, depthBuffer: true }, rc = new T.WebGLRenderTarget(W, H, op), rn = new T.WebGLRenderTarget(W, H, op); rc.texture.anisotropy = rn.texture.anisotropy = 2;
+  var TL = celular ? 64 : 136, W = TL * AZ * EL, H = TL * NE, op = { minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, depthBuffer: true }, rc = new T.WebGLRenderTarget(W, H, op), rn = new T.WebGLRenderTarget(W, H, op); rc.texture.anisotropy = rn.texture.anisotropy = 2;
   function retratos(lista) {
     var un = { fo: { value: txf }, modo: { value: 0 } }, mt = new T.ShaderMaterial({ uniforms: un, side: T.DoubleSide, vertexShader: 'attribute vec2 uf,ka;varying vec2 vU,vK;varying vec3 vN;void main(){vU=uf;vK=ka;vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D fo;uniform float modo;varying vec2 vU,vK;varying vec3 vN;void main(){float l=.5;if(vK.x<.75){vec4 f=texture2D(fo,vU);if(f.a<.35)discard;l=f.r;}gl_FragColor=modo<.5?vec4(l,vK.y,vK.x,1.):vec4(normalize(vN)*.5+.5,1.);}' });
     var ce = new T.Scene(), me = new T.Mesh(lista[0], mt), cam = new T.OrthographicCamera(-Q.l / 2, Q.l / 2, Q.l / 2, -Q.l / 2, .1, 20), ac = ren.autoClear, cc = new T.Color(); ren.getClearColor(cc); var ca = ren.getClearAlpha(), rt0 = ren.getRenderTarget(); me.frustumCulled = false; ce.add(me); ren.autoClear = false;
@@ -63,7 +63,7 @@ window.CriarArvores = function (T, ren, celular) {
           (m[2] === 'perto' ? P : M)[+m[1]] = g; n++; s.dispose(); });
         if (n < 18) { console.warn('arvores: faltam malhas', n); return; }
         var im = new Image(); im.onload = function () {
-          txf.image = im; txf.needsUpdate = true; txf.flipY = true;
+          txf.image = celular ? (function () { var c = document.createElement('canvas'); c.width = im.width >> 1; c.height = im.height >> 1; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; })() : im; txf.needsUpdate = true; /* celular: folhas na metade do tamanho */ txf.flipY = true;
           AR.perto = celular ? M : P; AR.meio = M; retratos(P); AR.novo = true; AR.prontos.forEach(function (f) { try { f(); } catch (e) { console.warn('arvores', e); } }); AR.prontos = []; velhas.forEach(function (v) { v[0].dispose(); }); if (celular) P.forEach(function (g) { g.dispose(); });
         }; im.src = window.ARVORES_FOLHA; delete window.ARVORES_FOLHA;
       }, function (e) { console.warn('arvores: glb', e); });
