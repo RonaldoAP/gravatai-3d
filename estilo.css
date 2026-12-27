@@ -258,18 +258,26 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 /* dirigindo no celular: Descer na diagonal, acima e à esquerda do freio */
 @media (pointer:coarse){[data-modo=dirigir] #b-carro{left:auto!important;top:auto!important;right:calc(196px + env(safe-area-inset-right))!important;bottom:calc(100px + var(--sa))!important;transform:none!important}}
 
-/* dirigindo: Descer vira só o ícone (carro e seta saindo pela porta); o texto fica para leitor de tela */
-#b-carro svg.sai{display:none}
-[data-modo=dirigir] #b-carro{width:56px;height:56px!important;padding:0;justify-content:center;border-radius:50%}
-[data-modo=dirigir] #b-carro svg:not(.sai),[data-modo=dirigir] #b-carro kbd{display:none}
-[data-modo=dirigir] #b-carro svg.sai{display:block;width:38px;height:38px;stroke-width:2}
-[data-modo=dirigir] #b-carro span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* entrar e sair do carro no celular, como botões redondos de jogo: ícone com o nome embaixo. Entrar: carro de frente, laranja. Sair: porta com seta, escuro com aro branco */
+#b-carro svg.sai,#b-carro svg.entra{display:none}
+@media (pointer:coarse){
+[data-modo=passeio] #b-carro,[data-modo=dirigir] #b-carro{width:60px;height:60px!important;padding:0 0 9px;border-radius:50%;flex-direction:column;justify-content:center;gap:1px;box-shadow:inset 0 0 0 2px #ffffffd9,0 4px 14px #0007;left:auto!important;top:auto!important;transform:none!important}
+[data-modo=passeio] #b-carro{--bc:#e07a3c;background:var(--bc);right:calc(164px + env(safe-area-inset-right))!important;bottom:calc(196px + var(--sa))!important}
+[data-modo=dirigir] #b-carro{background:#0e1512b8;right:calc(196px + env(safe-area-inset-right))!important;bottom:calc(100px + var(--sa))!important}
+[data-modo=passeio] #b-carro>svg:not(.entra),[data-modo=dirigir] #b-carro>svg:not(.sai){display:none}
+[data-modo=passeio] #b-carro svg.entra{display:block;width:30px;height:30px}
+[data-modo=dirigir] #b-carro svg.sai{display:block;width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+[data-modo=passeio] #b-carro span,[data-modo=dirigir] #b-carro span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[data-modo=passeio] #b-carro::after,[data-modo=dirigir] #b-carro::after{position:absolute;bottom:7px;left:0;right:0;text-align:center;font:700 10.5px/1 var(--cond);letter-spacing:.02em;color:#fff}
+[data-modo=passeio] #b-carro::after{content:"Entrar"}
+[data-modo=dirigir] #b-carro::after{content:"Sair"}
+}
 /* mapa grande: respiro embaixo da busca e dos botões do topo */
 #mapao .mtopo{padding-bottom:10px}
 
 /* tela de abertura: os lugares da cidade entram deslizando, um de cada vez, enquanto tudo carrega */
 #carga-lugar{width:min(86vw,420px);min-height:78px;padding:12px 16px;border-radius:14px;background:#ffffff14;border:1px solid #ffffff26;color:#fff;display:grid;gap:3px;text-align:left;opacity:0;transform:translateX(40px)}
-#carga-lugar.entra{animation:vitEntra 3.6s ease both}
+#carga-lugar.entra{animation:vitEntra 4.2s ease both}
 #carga-lugar small{position:static!important;text-align:left!important;font:700 11px/1 var(--cond)!important;letter-spacing:.14em;text-transform:uppercase;color:#9be22d!important}
 #carga-lugar b{font:700 20px/1.1 var(--cond)}
 #carga-lugar span{font:500 14px/1.3 Barlow,sans-serif;color:#d6e2db}
@@ -278,3 +286,15 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 @media (max-height:500px){#carga{gap:10px}#carga img{width:min(40vw,190px,36vh)!important}#carga-lugar{min-height:64px;padding:9px 14px}}
 /* analógico sem o disco escuro atrás: só o anel */
 #andar{background:none!important;border-color:#ffffff59}
+
+/* fundo da tela de abertura: print do lugar, troca com fade e aproxima devagar; véu escuro para ler o logo e o texto */
+#carga-fundo{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+#carga-fundo i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.4s ease}
+#carga-fundo i.on{opacity:1}
+#carga-fundo i.vai{animation:vitZoom 6s linear both}
+#carga-fundo::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#0b1a1426,#0b1a1499 80%),linear-gradient(#0b1a1400 50%,#0b1a14b3)}
+#carga>:not(#carga-fundo):not(small){position:relative;z-index:1}
+#carga>small{z-index:1}
+#carga-lugar{background:#0b1a1499;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@keyframes vitZoom{from{transform:scale(1.02)}to{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){#carga-fundo i.vai{animation:none}}
