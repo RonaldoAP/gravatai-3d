@@ -143,7 +143,7 @@ window.CriarCentro = function (T, MU, PD, cena, celular) {
 
   var LU = window.CriarLugares({ C: C, quad: quad, cor: cor, alt: alt, celular: celular, parede: Parede, letreiro: letreiro, em: function (p) { B = bloco(p[0], p[1]); }, guarda: function (p, y) { var f = { p: p, y: y }, X = p.filter(function (_, i) { return !(i % 2); }), Z = p.filter(function (_, i) { return i % 2; }); forma.push(f); PD.guarda(f, Math.min.apply(0, X), Math.min.apply(0, Z), Math.max.apply(0, X), Math.max.apply(0, Z)); } });
   // ---- material
-  tx = new T.CanvasTexture(cv); tlk = new T.DataTexture(LK, 256, 256, T.RGBAFormat); tlk.magFilter = tlk.minFilter = T.NearestFilter; tlk.generateMipmaps = false; tlk.flipY = false; tx.anisotropy = celular ? 2 : 8; tx.minFilter = T.LinearMipmapLinearFilter; tx.flipY = false;
+  tx = new T.CanvasTexture(cv); tlk = new T.DataTexture(LK, 256, 256, T.RGBAFormat); tlk.userData.vivo = 1; tlk.magFilter = tlk.minFilter = T.NearestFilter; tlk.generateMipmaps = false; tlk.flipY = false; tx.anisotropy = celular ? 2 : 8; tx.minFilter = T.LinearMipmapLinearFilter; tx.flipY = false;
   var txm = new T.CanvasTexture(mural()); txm.anisotropy = celular ? 2 : 8; txm.minFilter = T.LinearMipmapLinearFilter; txm.flipY = false;
   var AC = { acC: { value: null }, acN: { value: null }, acOn: { value: 0 } };
   if (!celular) { var vazio_ = function () { var t = new T.DataArrayTexture(new Uint8Array([128, 128, 255, 255]), 1, 1, 1); t.needsUpdate = true; return t; }; AC.acC.value = vazio_(); AC.acN.value = vazio_();

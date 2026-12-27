@@ -306,3 +306,6 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 #mapa-volta{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:99px;background:var(--mata);color:#fff;font:600 15px var(--cond)}
 #mapa-volta svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:900px){#mapa-volta span{display:none}#mapa-volta{width:44px;padding:0;justify-content:center}}
+
+/* celular: vitrine leve (sem zoom contínuo e sem desfoque atrás do cartão), para sobrar memória para a cidade */
+@media (pointer:coarse),(max-width:700px){#carga-fundo i.vai{animation:none}#carga-lugar{backdrop-filter:none;-webkit-backdrop-filter:none;background:#0b1a14d9}}
