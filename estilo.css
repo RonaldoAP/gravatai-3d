@@ -249,3 +249,11 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 #pn-grito{position:fixed;z-index:3;left:50%;top:30%;transform:translate(-50%,-50%) scale(.86);opacity:0;transition:opacity .16s,transform .2s;font:italic 700 clamp(54px,12vw,150px)/.9 var(--cond);text-align:center;text-shadow:0 8px 40px #000a;pointer-events:none;white-space:nowrap}#pn-grito.ruim{color:#ffd9d2}#pn-grito.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #pn-caixa{position:fixed;z-index:6;inset:0;pointer-events:auto;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:24px;background:#04120a99}#pn-caixa h1{font:italic 700 clamp(44px,9vw,104px)/.92 var(--cond)}#pn-caixa p{max-width:34ch;font-size:17.5px;color:#e3efe8}#pn-caixa p b{color:#fff}#pn-caixa .bt{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}#pn-caixa button{padding:17px 30px;border-radius:99px;font:700 21px/1 var(--cond);background:#ffd23c;color:#1a1a0c}#pn-caixa button.l{background:var(--mata);color:#fff}#pn-caixa small{color:#c4d6cc;font-size:14px;max-width:44ch}
 @media (max-width:700px){#pn-placar{top:calc(max(12px,env(safe-area-inset-top)) + 56px);font-size:19px;padding:8px 13px}#pn-placar strong{font-size:25px;min-width:60px}#pn-dica{font-size:17px;padding:12px 18px}}
+
+/* sem o Sair da placa: a saída para o modo navegação fica no mapa grande */
+#sair{display:none!important}
+#mapa-alto{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:99px;background:var(--brasa);color:#1d0d07;border:1.5px solid var(--brasa);font:600 15px var(--cond)}
+#mapa-alto svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[data-modo=vista] #mapa-alto,[data-modo=abertura] #mapa-alto{display:none}
+/* dirigindo no celular: Descer na diagonal, acima e à esquerda do freio */
+@media (pointer:coarse){[data-modo=dirigir] #b-carro{left:auto!important;top:auto!important;right:calc(196px + env(safe-area-inset-right))!important;bottom:calc(100px + var(--sa))!important;transform:none!important}}
