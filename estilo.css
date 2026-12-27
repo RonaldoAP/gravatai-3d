@@ -257,3 +257,12 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 [data-modo=vista] #mapa-alto,[data-modo=abertura] #mapa-alto{display:none}
 /* dirigindo no celular: Descer na diagonal, acima e à esquerda do freio */
 @media (pointer:coarse){[data-modo=dirigir] #b-carro{left:auto!important;top:auto!important;right:calc(196px + env(safe-area-inset-right))!important;bottom:calc(100px + var(--sa))!important;transform:none!important}}
+
+/* dirigindo: Descer vira só o ícone (carro e seta saindo pela porta); o texto fica para leitor de tela */
+#b-carro svg.sai{display:none}
+[data-modo=dirigir] #b-carro{width:56px;height:56px!important;padding:0;justify-content:center;border-radius:50%}
+[data-modo=dirigir] #b-carro svg:not(.sai),[data-modo=dirigir] #b-carro kbd{display:none}
+[data-modo=dirigir] #b-carro svg.sai{display:block;width:34px;height:34px}
+[data-modo=dirigir] #b-carro span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* mapa grande: respiro embaixo da busca e dos botões do topo */
+#mapao .mtopo{padding-bottom:10px}
