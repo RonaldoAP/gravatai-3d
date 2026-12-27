@@ -30,10 +30,11 @@
   // onde a pessoa vai começar: o lugar do endereço, a vista pedida ou o Centro (a abertura termina nele)
   function comeco() { var ini = location.hash.slice(1), lk = ini.match(/^(passeio|dirigir)=(-?\d+),(-?\d+)$/), v = VISTAS[ini] || VISTAS.centro, b = celular ? 650 : 950, cap = celular ? 1800 : 3200; if (lk) return { x: +lk[2], z: +lk[3], R: b, pe: 1 }; if (ini === 'passeio' || ini === 'dirigir') return { x: VISTAS.centro.p[0], z: VISTAS.centro.p[2], R: b, pe: 1 }; return { x: v.p[0], z: v.p[2], R: Math.min(cap, b + v.d * Math.sin(v.e * Math.PI / 180) * 1.6) }; }
   async function preCarga() {
-    var S = comeco(), t0 = performance.now(), lim_ = celular ? 45000 : 30000, tot = 0, espera = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); }; foco.set(S.x, MU.alt(S.x, S.z), S.z); var gP = gente();
-    while (performance.now() - t0 < lim_) { CE.regiao(S.x, S.z, S.R, true); var f = CE.faltam(S.x, S.z, S.R); tot = Math.max(tot, f); barra.style.width = (93 + 4 * (tot ? 1 - f / tot : 1)) + '%'; if (!f) break; await espera(40); }
+    // no celular, um pouco de cada vez (quadras perto, depois pessoas; os marcos entram depois de abrir): tudo junto passava do limite de memória do iPhone
+    var S = comeco(), t0 = performance.now(), lim_ = celular ? 30000 : 30000, tot = 0, espera = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); }; foco.set(S.x, MU.alt(S.x, S.z), S.z); if (celular) S.R = Math.min(S.R, 520); var gP = celular ? null : gente();
+    while (performance.now() - t0 < lim_) { CE.regiao(S.x, S.z, S.R, !celular); var f = CE.faltam(S.x, S.z, S.R); tot = Math.max(tot, f); barra.style.width = (93 + 4 * (tot ? 1 - f / tot : 1)) + '%'; if (!f) break; await espera(celular ? 120 : 40); }
     try { RD.aquece(S.x, S.z, 700); } catch (e) { console.warn('radar', e); }
-    await Promise.race([gP, espera(lim_ / 2)]); barra.style.width = '98%';
+    if (celular) { await espera(300); gP = gente(); } await Promise.race([gP, espera(lim_ / 2)]); barra.style.width = '98%'; if (celular) { CE.regiao(S.x, S.z, S.R); refazSombra = true; return; }
     var perto = FILA.filter(function (n) { try { var p = MA.onde(n); return Math.hypot(p[0] - S.x, p[1] - S.z) < (S.pe ? 700 : Math.min(S.R, 1600)); } catch (e) { return false; } }); for (var i = 0; i < perto.length && performance.now() - t0 < lim_; i++) { FILA.splice(FILA.indexOf(perto[i]), 1); await marcoJa(perto[i]); }
     CE.regiao(S.x, S.z, S.R); refazSombra = true;
   }
